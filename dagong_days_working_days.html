@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dagong Days (打工日记) — A Year in Beijing</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+    <style>
+        /* Editorial & Social Realism Custom Styling */
+        :root {
+            --bg-paper: #f4f1ea;
+            --bg-card: #fcfbf8;
+            --ink-primary: #1f2421;
+            --ink-secondary: #525954;
+            --accent-rust: #b54434;
+            --accent-steel: #374b5c;
+            --accent-ochre: #b88228;
+            --accent-jade: #2e6f57;
+            --border-subtle: #dcd6c8;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-paper);
+            color: var(--ink-primary);
+            background-image: radial-gradient(#d8d2c3 0.75px, transparent 0.75px);
+            background-size: 18px 18px;
+        }
+
+        .font-editorial {
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+
+        .font-cn {
+            font-family: 'Noto Serif SC', serif;
+        }
+
+        .paper-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 4px 20px rgba(31, 36, 33, 0.06);
+        }
+
+        .stamp-badge {
+            border: 1.5px solid currentColor;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        /* Custom Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 8px;
+            border-radius: 999px;
+            background: #e2dcd0;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -6px;
+            background-color: #b54434;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            border: 2px solid #fcfbf8;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-200 selection:text-stone-900">
+
+    <!-- Top Sticky Status Bar -->
+    <header id="hudHeader" class="hidden sticky top-0 z-30 bg-[#fcfbf8]/95 backdrop-blur-md border-b border-[#dcd6c8] shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <!-- Month & Season Indicator -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-[#1f2421] text-[#fcfbf8] px-3 py-1.5 rounded-lg text-center min-w-[84px]">
+                        <div class="text-[10px] uppercase tracking-wider text-stone-300">Month</div>
+                        <div class="text-lg font-bold leading-tight"><span id="hudMonth">1</span><span class="text-xs font-normal text-stone-400">/12</span></div>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="hudSeasonTitle" class="font-editorial font-bold text-base sm:text-lg text-stone-900">Early Spring — Arrival</span>
+                            <span class="font-cn text-xs text-stone-500 hidden sm:inline">打工日记</span>
+                        </div>
+                        <p id="hudPhaseLabel" class="text-xs font-medium text-[#b54434]">Phase 1 of 4: Choose Monthly Work</p>
+                    </div>
+                </div>
+
+                <!-- 4 Core Metrics -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 w-full sm:w-auto">
+                    <!-- Cash -->
+                    <div class="bg-stone-100/90 border border-stone-200 rounded-lg px-3 py-1.5">
+                        <div class="text-[10px] uppercase tracking-wider text-stone-500 font-semibold">Savings / Cash</div>
+                        <div id="hudCash" class="text-sm sm:text-base font-bold text-emerald-800">¥1,500</div>
+                    </div>
+
+                    <!-- Energy -->
+                    <div class="bg-stone-100/90 border border-stone-200 rounded-lg px-3 py-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] uppercase tracking-wider text-stone-500 font-semibold">Energy</span>
+                            <span id="hudEnergyText" class="text-xs font-bold text-amber-800">10/10</span>
+                        </div>
+                        <div class="w-full bg-stone-300 h-2 rounded-full mt-1 overflow-hidden">
+                            <div id="hudEnergyBar" class="bg-amber-600 h-full rounded-full transition-all duration-300" style="width: 100%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Family Bond -->
+                    <div class="bg-stone-100/90 border border-stone-200 rounded-lg px-3 py-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] uppercase tracking-wider text-stone-500 font-semibold">Family</span>
+                            <span id="hudFamilyText" class="text-xs font-bold text-rose-800">0/10</span>
+                        </div>
+                        <div class="w-full bg-stone-300 h-2 rounded-full mt-1 overflow-hidden">
+                            <div id="hudFamilyBar" class="bg-rose-700 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Social Documents -->
+                    <div class="bg-stone-100/90 border border-stone-200 rounded-lg px-3 py-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] uppercase tracking-wider text-stone-500 font-semibold">Documents</span>
+                            <span id="hudDocsText" class="text-xs font-bold text-sky-900">0/3</span>
+                        </div>
+                        <div id="hudDocsDots" class="flex gap-1 mt-1.5">
+                            <span class="h-1.5 flex-1 rounded-full bg-stone-300"></span>
+                            <span class="h-1.5 flex-1 rounded-full bg-stone-300"></span>
+                            <span class="h-1.5 flex-1 rounded-full bg-stone-300"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subtle Hukou Comparison Strip -->
+            <div class="mt-2.5 pt-2 border-t border-stone-200/80 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600">
+                <div class="flex items-center gap-1.5">
+                    <span class="inline-block w-2 h-2 rounded-full bg-[#b54434]"></span>
+                    <span class="font-semibold text-stone-800">Non-Beijing Hukou Status:</span>
+                    <span>Higher clinic fees, private migrant school tuition, &amp; unverified gig risks.</span>
+                </div>
+                <div class="text-stone-700 font-medium">
+                    Extra Non-Hukou Costs Paid This Year: <span id="hudHukouTax" class="font-bold text-[#b54434]">¥0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- INTRO / TITLE SCREEN -->
+        <section id="introScreen" class="paper-card rounded-2xl p-6 sm:p-10 max-w-3xl mx-auto fade-in">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <span class="stamp-badge text-xs font-bold text-[#b54434] px-2.5 py-1 rounded">Interactive Social Simulation</span>
+                <span class="font-cn text-sm text-stone-500">北京 · 打工日记 (12 Months)</span>
+            </div>
+
+            <h1 class="font-editorial text-3xl sm:text-5xl font-bold text-stone-900 tracking-tight mb-2">
+                Dagong Days <span class="block sm:inline text-xl sm:text-3xl font-normal italic text-stone-600">(Working Days)</span>
+            </h1>
+
+            <p class="text-stone-700 text-base sm:text-lg leading-relaxed mt-4">
+                The Spring Festival firecrackers have faded in your rural hometown. With a woven bag, <strong>¥1,500</strong> in cash, and no local household registration (<em>hukou</em>), you board the train to Beijing for a year of migrant labor.
+            </p>
+
+            <div class="my-6 bg-stone-100/90 border-l-4 border-[#374b5c] p-4 rounded-r-xl text-sm text-stone-700 space-y-2">
+                <p class="italic">
+                    “On the assembly line, the iron machine does not ask where your hometown is—only when you go to the hospital, rent a room, or look for a school desk for your child does the household register speak.”
+                </p>
+                <p class="text-xs text-stone-500">— Inspired by Hu Anyan’s <em>I Deliver Parcels in Beijing</em> &amp; Zheng Xiaoqiong’s factory poetry</p>
+            </div>
+
+            <!-- Starting Metrics Preview -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-6">
+                <div class="p-3.5 rounded-xl bg-white border border-stone-200">
+                    <div class="text-xs text-stone-500 uppercase font-semibold">Starting Cash</div>
+                    <div class="text-xl font-bold text-emerald-800 mt-0.5">¥1,500</div>
+                    <div class="text-[11px] text-stone-500 mt-1">Must cover rent, food &amp; emergencies</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-white border border-stone-200">
+                    <div class="text-xs text-stone-500 uppercase font-semibold">Energy Level</div>
+                    <div class="text-xl font-bold text-amber-700 mt-0.5">10 / 10</div>
+                    <div class="text-[11px] text-stone-500 mt-1">Depleted by heavy labor &amp; overtime</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-white border border-stone-200">
+                    <div class="text-xs text-stone-500 uppercase font-semibold">Family Score</div>
+                    <div class="text-xl font-bold text-rose-800 mt-0.5">0 / 10</div>
+                    <div class="text-[11px] text-stone-500 mt-1">Grows via remittances &amp; child schooling</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-white border border-stone-200">
+                    <div class="text-xs text-stone-500 uppercase font-semibold">Social Docs</div>
+                    <div class="text-xl font-bold text-sky-900 mt-0.5">0 / 3</div>
+                    <div class="text-[11px] text-stone-500 mt-1">Permits, contracts &amp; medical insurance</div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+                <div class="text-xs text-stone-500">
+                    12 Rounds (1 Year) • ~8–10 Minutes Playtime
+                </div>
+                <button id="startGameBtn" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#1f2421] hover:bg-[#323a35] text-white font-semibold text-base shadow-md transition cursor-pointer">
+                    Board the Train to Beijing &rarr;
+                </button>
+            </div>
+        </section>
+
+        <!-- ACTIVE GAMEPLAY WORKSPACE -->
+        <div id="gameWorkspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Left / Main Interactive Stage (8 cols) -->
+            <div class="lg:col-span-8 space-y-6">
+
+                <!-- Pending Wage Arrears Banner (if any) -->
+                <div id="pendingWageBanner" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-4 text-sm text-amber-950 flex items-start gap-3">
+                    <span class="text-lg">⚖️</span>
+                    <div>
+                        <div class="font-bold">Unpaid Wage Claim Pending (<span id="pendingWageAmount">¥0</span>)</div>
+                        <p class="text-xs mt-0.5 text-amber-900">Because you held valid contract protections last month, labor mediation is processing your withheld wages at the end of this month’s shift.</p>
+                    </div>
+                </div>
+
+                <!-- PHASE 1: CHOOSE JOB & OVERTIME -->
+                <section id="phase1Panel" class="paper-card rounded-2xl p-6 fade-in">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-4 mb-5">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-[#b54434]">Phase 1 • Labor Market</span>
+                            <h2 class="font-editorial text-2xl font-bold text-stone-900">Choose Your Work for Month <span class="month-num">1</span></h2>
+                        </div>
+                        <div id="dormStatusBadge" class="text-xs px-3 py-1.5 rounded-lg bg-stone-100 border border-stone-200 text-stone-700 font-medium">
+                            Housing: Seeking Placement
+                        </div>
+                    </div>
+
+                    <p class="text-sm text-stone-600 mb-4">
+                        Migrant jobs rarely offer long-term security. You may switch sectors each month, though leaving a factory or construction dormitory forfeits a <strong>¥600 bed deposit</strong>. Basic food &amp; transit costs <strong>¥600/month</strong>.
+                    </p>
+
+                    <!-- Job Cards Grid -->
+                    <div id="jobCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5">
+                        <!-- Populated dynamically via JS -->
+                    </div>
+
+                    <!-- Overtime Toggle & Monthly Ledger Preview -->
+                    <div class="bg-stone-100/90 border border-stone-200 rounded-xl p-4 mb-5">
+                        <label class="flex items-start gap-3 cursor-pointer select-none">
+                            <input type="checkbox" id="overtimeCheckbox" class="mt-1 w-5 h-5 rounded text-[#b54434] focus:ring-[#b54434] cursor-pointer">
+                            <div class="flex-1">
+                                <div class="flex flex-wrap items-center justify-between gap-1">
+                                    <span class="font-bold text-stone-900 text-sm">Work Extended Overtime (+25% Gross Pay)</span>
+                                    <span class="text-xs font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300">-1 Extra Energy</span>
+                                </div>
+                                <p class="text-xs text-stone-600 mt-1">
+                                    Accept night shifts, weekend loading, or peak-hour surge dispatches. Increases take-home pay but accelerates physical exhaustion.
+                                </p>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- Projected Financial Summary Box -->
+                    <div id="phase1SummaryBox" class="bg-white border border-stone-200 rounded-xl p-4 mb-5 text-sm">
+                        <!-- Populated dynamically -->
+                    </div>
+
+                    <button id="confirmJobBtn" class="w-full py-3.5 px-6 rounded-xl bg-[#1f2421] hover:bg-[#323a35] text-white font-semibold text-base shadow transition cursor-pointer">
+                        Clock In for Month <span class="month-num">1</span> &rarr;
+                    </button>
+                </section>
+
+                <!-- PHASE 2: RANDOM EVENT -->
+                <section id="phase2Panel" class="hidden paper-card rounded-2xl p-6 fade-in">
+                    <div class="flex items-center justify-between border-b border-stone-200 pb-4 mb-5">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-[#b54434]">Phase 2 • Life in the City</span>
+                            <h2 class="font-editorial text-2xl font-bold text-stone-900">Monthly Incident</h2>
+                        </div>
+                        <span id="eventJobTag" class="text-xs font-semibold px-3 py-1 rounded-full bg-stone-200 text-stone-800">Sector</span>
+                    </div>
+
+                    <!-- Event Narrative Card -->
+                    <div class="bg-[#f8f5ee] border border-[#dcd6c8] rounded-xl p-5 mb-5">
+                        <h3 id="eventTitle" class="font-editorial text-xl font-bold text-stone-900 mb-2">Event Title</h3>
+                        <p id="eventDescription" class="text-stone-700 text-sm sm:text-base leading-relaxed mb-4">
+                            Event story goes here...
+                        </p>
+
+                        <!-- Document & Hukou Rule Breakdown -->
+                        <div id="eventRuleBox" class="bg-white border border-stone-200 rounded-lg p-3.5 text-xs space-y-1.5">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Event Immediate Outcome Badges -->
+                    <div id="eventOutcomeBadges" class="flex flex-wrap gap-2 mb-6">
+                        <!-- Populated dynamically -->
+                    </div>
+
+                    <button id="toPhase3Btn" class="w-full py-3.5 px-6 rounded-xl bg-[#1f2421] hover:bg-[#323a35] text-white font-semibold text-base shadow transition cursor-pointer">
+                        Continue to Self-Care &amp; Documents &rarr;
+                    </button>
+                </section>
+
+                <!-- PHASE 3: SPEND & INVEST -->
+                <section id="phase3Panel" class="hidden paper-card rounded-2xl p-6 fade-in">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-4 mb-5">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-[#374b5c]">Phase 3 • Survival &amp; Papers</span>
+                            <h2 class="font-editorial text-2xl font-bold text-stone-900">Rest, Care &amp; Social Documents</h2>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs text-stone-500 block">Available Cash</span>
+                            <span id="phase3CashDisplay" class="text-lg font-bold text-emerald-800">¥0</span>
+                        </div>
+                    </div>
+
+                    <p class="text-sm text-stone-600 mb-5">
+                        Invest in your recovery or navigate Beijing’s bureaucracy to obtain protective documents. Notice how costs differ for those without a local Beijing <em>hukou</em>.
+                    </p>
+
+                    <div id="shopActionsGrid" class="space-y-3.5 mb-6">
+                        <!-- Populated dynamically -->
+                    </div>
+
+                    <button id="toPhase4Btn" class="w-full py-3.5 px-6 rounded-xl bg-[#1f2421] hover:bg-[#323a35] text-white font-semibold text-base shadow transition cursor-pointer">
+                        Proceed to Family Remittances &rarr;
+                    </button>
+                </section>
+
+                <!-- PHASE 4: SEND REMITTANCES HOME -->
+                <section id="phase4Panel" class="hidden paper-card rounded-2xl p-6 fade-in">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-4 mb-5">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-[#2e6f57]">Phase 4 • Hometown Duty</span>
+                            <h2 class="font-editorial text-2xl font-bold text-stone-900">Wire Money Home</h2>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs text-stone-500 block">Cash Before Wire</span>
+                            <span id="phase4CashDisplay" class="text-lg font-bold text-emerald-800">¥0</span>
+                        </div>
+                    </div>
+
+                    <p class="text-sm text-stone-600 mb-5">
+                        Your parents and child back in the village rely on your monthly transfers for groceries, elder medicine, and school supplies. Sending <strong>¥0</strong> strains family ties (<strong>-1 Family</strong>), while sending larger amounts strengthens your bond—at the risk of leaving yourself vulnerable in Beijing.
+                    </p>
+
+                    <div class="bg-stone-100 border border-stone-200 rounded-xl p-5 mb-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-semibold text-stone-700">Remittance Amount:</span>
+                            <span id="remittanceValueLabel" class="text-2xl font-bold text-[#2e6f57]">¥0</span>
+                        </div>
+
+                        <input type="range" id="remittanceSlider" min="0" max="2500" step="100" value="0" class="w-full my-3">
+
+                        <!-- Quick Preset Buttons -->
+                        <div class="flex flex-wrap gap-2 mt-2">
+                            <button type="button" data-remit="0" class="remit-preset px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-stone-300 hover:bg-stone-200 cursor-pointer">¥0 (Keep All)</button>
+                            <button type="button" data-remit="500" class="remit-preset px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-stone-300 hover:bg-stone-200 cursor-pointer">¥500</button>
+                            <button type="button" data-remit="1000" class="remit-preset px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-stone-300 hover:bg-stone-200 cursor-pointer">¥1,000</button>
+                            <button type="button" data-remit="1500" class="remit-preset px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-stone-300 hover:bg-stone-200 cursor-pointer">¥1,500</button>
+                            <button type="button" data-remit="2000" class="remit-preset px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-stone-300 hover:bg-stone-200 cursor-pointer">¥2,000</button>
+                        </div>
+
+                        <!-- Impact Preview -->
+                        <div class="mt-4 pt-3 border-t border-stone-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <div>
+                                Family Bond Impact: <span id="remitFamilyImpact" class="font-bold text-rose-700">-1 Family Score</span>
+                            </div>
+                            <div>
+                                Remaining Cash in Beijing: <span id="remitRemainingCash" class="font-bold text-stone-900">¥0</span>
+                            </div>
+                        </div>
+
+                        <div id="lowCashWarning" class="hidden mt-3 p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800">
+                            ⚠️ Warning: Keeping less than ¥800 in Beijing leaves you exposed to rent shortfalls or sudden clinic bills next month.
+                        </div>
+                    </div>
+
+                    <button id="finishMonthBtn" class="w-full py-3.5 px-6 rounded-xl bg-[#2e6f57] hover:bg-[#245945] text-white font-semibold text-base shadow transition cursor-pointer">
+                        Complete Month <span class="month-num">1</span> &rarr;
+                    </button>
+                </section>
+
+            </div>
+
+            <!-- Right Sidebar: Documents & Monthly Chronicle (4 cols) -->
+            <aside class="lg:col-span-4 space-y-6">
+                <!-- Social Documents Wallet -->
+                <div class="paper-card rounded-2xl p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-editorial font-bold text-lg text-stone-900">Document Folder</h3>
+                        <span id="sidebarDocsCount" class="text-xs font-bold px-2 py-0.5 rounded bg-sky-100 text-sky-900">0 / 3</span>
+                    </div>
+                    <p class="text-xs text-stone-500 mb-3">
+                        Without a Beijing <em>hukou</em>, these three papers determine whether the city protects or penalizes you:
+                    </p>
+                    <ul id="sidebarDocsList" class="space-y-2.5 text-xs">
+                        <!-- Populated dynamically -->
+                    </ul>
+                </div>
+
+                <!-- Hukou Structural Comparison Card -->
+                <div class="paper-card rounded-2xl p-5 bg-[#f9f7f2]">
+                    <h3 class="font-editorial font-bold text-base text-stone-900 mb-2">Beijing Hukou Contrast</h3>
+                    <div class="space-y-2 text-xs text-stone-700">
+                        <div class="flex justify-between py-1 border-b border-stone-200">
+                            <span>Hospital / Clinic Visit</span>
+                            <span><strong>¥450</strong> <span class="text-stone-400">(Local: ¥50)</span></span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-stone-200">
+                            <span>Child School Placement</span>
+                            <span><strong>¥1,200</strong> <span class="text-stone-400">(Local: ¥0)</span></span>
+                        </div>
+                        <div class="flex justify-between py-1">
+                            <span>Work Injury (Uninsured)</span>
+                            <span><strong>¥1,200</strong> <span class="text-stone-400">(Local: ¥100)</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chronicle / Log -->
+                <div class="paper-card rounded-2xl p-5">
+                    <h3 class="font-editorial font-bold text-lg text-stone-900 mb-3">Field Notes &amp; Ledger</h3>
+                    <div id="activityLog" class="space-y-2.5 max-h-[320px] overflow-y-auto pr-1 text-xs text-stone-700">
+                        <div class="p-2.5 rounded-lg bg-stone-100 border border-stone-200">
+                            <span class="font-bold text-stone-900">Month 1 Arrival:</span> Stepped off the train at Beijing West Station with ¥1,500 sewn into your inner jacket pocket.
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- SPRING FESTIVAL ENDING SCREEN -->
+        <section id="endingScreen" class="hidden paper-card rounded-2xl p-6 sm:p-10 max-w-4xl mx-auto fade-in">
+            <div class="text-center border-b border-stone-200 pb-6 mb-6">
+                <span class="stamp-badge text-xs font-bold text-[#b54434] px-3 py-1 rounded">Lunar New Year • Spring Festival</span>
+                <h1 class="font-editorial text-3xl sm:text-4xl font-bold text-stone-900 mt-3">
+                    The Train Home <span class="font-cn font-normal text-2xl text-stone-600">回家过年</span>
+                </h1>
+                <p id="endingSubtitle" class="text-stone-600 text-sm sm:text-base max-w-2xl mx-auto mt-2">
+                    Twelve months of labor in Beijing have come to an end. You board the crowded overnight train back to your hometown carrying a year’s worth of toil, receipts, and unspoken burdens.
+                </p>
+            </div>
+
+            <!-- 4 Final Evaluation Cards -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+                <div class="p-4 rounded-xl bg-white border border-stone-200 text-center">
+                    <div class="text-xs uppercase font-semibold text-stone-500">Final Savings</div>
+                    <div id="endCash" class="text-2xl font-bold text-emerald-800 mt-1">¥0</div>
+                    <div id="endCashNote" class="text-[11px] text-stone-500 mt-1">Cash in hand</div>
+                </div>
+                <div class="p-4 rounded-xl bg-white border border-stone-200 text-center">
+                    <div class="text-xs uppercase font-semibold text-stone-500">Health &amp; Energy</div>
+                    <div id="endEnergy" class="text-2xl font-bold text-amber-700 mt-1">0 / 10</div>
+                    <div id="endEnergyNote" class="text-[11px] text-stone-500 mt-1">Physical toll</div>
+                </div>
+                <div class="p-4 rounded-xl bg-white border border-stone-200 text-center">
+                    <div class="text-xs uppercase font-semibold text-stone-500">Family Bond</div>
+                    <div id="endFamily" class="text-2xl font-bold text-rose-800 mt-1">0 / 10</div>
+                    <div id="endFamilyNote" class="text-[11px] text-stone-500 mt-1">Total remitted: ¥0</div>
+                </div>
+                <div class="p-4 rounded-xl bg-white border border-stone-200 text-center">
+                    <div class="text-xs uppercase font-semibold text-stone-500">Social Papers</div>
+                    <div id="endDocs" class="text-2xl font-bold text-sky-900 mt-1">0 / 3</div>
+                    <div id="endDocsNote" class="text-[11px] text-stone-500 mt-1">Institutional protection</div>
+                </div>
+            </div>
+
+            <!-- Epilogue Narrative -->
+            <div class="bg-[#f8f5ee] border border-[#dcd6c8] rounded-xl p-6 mb-6 space-y-3">
+                <h3 id="endingRankTitle" class="font-editorial text-xl font-bold text-stone-900">Your Year in Review</h3>
+                <p id="endingNarrative" class="text-sm sm:text-base text-stone-700 leading-relaxed"></p>
+            </div>
+
+            <!-- Systemic Reflection Box -->
+            <div class="bg-stone-900 text-stone-100 rounded-xl p-5 mb-8 text-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span class="font-bold text-amber-300 uppercase tracking-wider text-xs">Systemic Ledger: The Price of Lacking a Local Hukou</span>
+                    <span id="endHukouDiff" class="font-bold text-rose-400 text-base">+¥0 Extra Paid</span>
+                </div>
+                <p class="text-stone-300 text-xs sm:text-sm leading-relaxed">
+                    Over 12 months, structural disparities in healthcare, workplace insurance, residency permits, and migrant schooling cost you <strong id="endHukouDiffInline" class="text-white">¥0</strong> more than a local Beijing resident would have paid for the exact same life events—and you sent <strong id="endTotalRemittedInline" class="text-white">¥0</strong> back to support your rural household.
+                </p>
+            </div>
+
+            <div class="flex justify-center">
+                <button id="restartGameBtn" class="px-8 py-3.5 rounded-xl bg-[#b54434] hover:bg-[#9c382a] text-white font-semibold text-base shadow-md transition cursor-pointer">
+                    Play Another Year in Beijing ↻
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Modal Notification (Replaces alert/confirm) -->
+    <div id="toastModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-[#fcfbf8] border border-[#dcd6c8] rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in">
+            <h3 id="toastTitle" class="font-editorial text-xl font-bold text-stone-900 mb-2">Notice</h3>
+            <p id="toastMessage" class="text-sm text-stone-700 leading-relaxed mb-5"></p>
+            <button id="closeToastBtn" class="w-full py-2.5 px-4 rounded-xl bg-[#1f2421] hover:bg-[#323a35] text-white font-semibold text-sm cursor-pointer">
+                Understood
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * DAGONG DAYS (WORKING DAYS)
+         * Complete state machine & narrative simulation
+         */
+
+        // --- GAME DATA DEFINITIONS ---
+
+        const SEASONS = [
+            "Month 1 · Early Spring (Arrival)",
+            "Month 2 · Late Spring (Factory Rush)",
+            "Month 3 · Early Summer (Heat & Dust)",
+            "Month 4 · Midsummer (Monsoon Rains)",
+            "Month 5 · Late Summer (Peak Orders)",
+            "Month 6 · Early Autumn (School Term)",
+            "Month 7 · Mid-Autumn (Moonlight Away)",
+            "Month 8 · Late Autumn (Cold Winds)",
+            "Month 9 · Early Winter (Heating Starts)",
+            "Month 10 · Deep Winter (Year-End Rush)",
+            "Month 11 · Twelfth Lunar Month (Wage Audits)",
+            "Month 12 · Eve of Spring Festival (Final Shift)"
+        ];
+
+        const JOBS = {
+            factory: {
+                id: 'factory',
+                name: 'Factory Assembly Line',
+                cn: '电子厂流水线',
+                pay: 3200,
+                energyCost: 3,
+                rent: 0,
+                hasDorm: true,
+                contracted: false,
+                perk: 'Free company dorm bed (¥0 rent)',
+                tradeoff: 'Quitting dorm job later forfeits ¥600 bed deposit.'
+            },
+            construction: {
+                id: 'construction',
+                name: 'Construction Worker',
+                cn: '建筑工地力工',
+                pay: 4400,
+                energyCost: 4,
+                rent: 0,
+                hasDorm: true,
+                contracted: true,
+                perk: 'Free site dorm (¥0 rent) & formal wage claim protection',
+                tradeoff: 'Heavy exhaustion (-4 Energy); leaving dorm forfeits ¥600.'
+            },
+            delivery: {
+                id: 'delivery',
+                name: 'Platform Delivery Rider',
+                cn: '外卖/快递骑手',
+                pay: 3800,
+                energyCost: 3,
+                rent: 900,
+                hasDorm: false,
+                contracted: false,
+                perk: 'No dorm lock-in; high schedule autonomy',
+                tradeoff: '¥900/mo urban village rent; gig status lacks wage protection.'
+            },
+            domestic: {
+                id: 'domestic',
+                name: 'Domestic & Care Worker',
+                cn: '家政保洁/护工',
+                pay: 3000,
+                energyCost: 2,
+                rent: 600,
+                hasDorm: false,
+                contracted: false,
+                perk: 'Lower physical strain (-2 Energy); ¥600/mo shared room',
+                tradeoff: 'Lower base wages; vulnerable to client disputes.'
+            }
+        };
+
+        const DOCUMENTS_META = [
+            {
+                id: 'residencePermit',
+                step: 1,
+                name: 'Temporary Residence Permit',
+                cn: '居住证',
+                cost: 500,
+                localCost: 0,
+                desc: 'Proves registered address in Beijing. Shields against urban village inspections and unlocks clinic/school steps.'
+            },
+            {
+                id: 'laborContract',
+                step: 2,
+                name: 'Registered Labor Contract',
+                cn: '备案劳动合同',
+                cost: 700,
+                localCost: 0,
+                desc: 'Legally binds employers to pay wages on time. Lets you recover withheld wages next month.'
+            },
+            {
+                id: 'medicalInsurance',
+                step: 3,
+                name: 'Migrant Medical & Injury Insurance',
+                cn: '城镇职工医保/工伤险',
+                cost: 900,
+                localCost: 150,
+                desc: 'Slashes clinic checkups (¥450 → ¥120) and protects against catastrophic workplace injury bills.'
+            }
+        ];
+
+        // Curated Deck of Monthly Random Events
+        const EVENTS_DECK = [
+            {
+                id: 'construction_injury',
+                title: 'Scaffolding Slip on the Night Shift',
+                sectors: ['construction', 'factory'],
+                description: 'Wet steel rebar and a 12-hour shift dull your reflexes. A falling crate wrenches your shoulder and slices your forearm, forcing an urgent trip to the district hospital.',
+                resolve: (state) => {
+                    const insured = state.docs.medicalInsurance;
+                    const cost = insured ? 250 : 1200;
+                    const localCost = 100;
+                    const hukouExtra = Math.max(0, cost - localCost);
+                    return {
+                        cashDelta: -cost,
+                        energyDelta: -1,
+                        hukouExtra,
+                        ruleNote: insured
+                            ? `Your Medical & Injury Insurance covered most of the emergency dressing (You paid ¥250 instead of ¥1,200; a local Beijing resident would pay ¥100).`
+                            : `Without Medical Insurance or a local hukou, the hospital demanded full upfront payment: ¥1,200 (a local resident with Beijing hukou would pay ¥100).`
+                    };
+                }
+            },
+            {
+                id: 'wage_arrears',
+                title: 'Subcontractor Delays Payroll',
+                sectors: ['all'],
+                description: 'Payday arrives, but the labor dispatch manager claims upstream funds are frozen. ¥1,500 of your earned wages is withheld.',
+                resolve: (state, job) => {
+                    const protectedByContract = state.docs.laborContract || job.contracted;
+                    if (protectedByContract) {
+                        state.pendingWages += 1500;
+                        return {
+                            cashDelta: -1500,
+                            energyDelta: 0,
+                            hukouExtra: 0,
+                            ruleNote: `Because you hold a Registered Labor Contract (or formal construction contract), the Labor Bureau logged your claim. You will recover ¥1,500 next month.`
+                        };
+                    } else {
+                        return {
+                            cashDelta: -1500,
+                            energyDelta: -1,
+                            hukouExtra: 500,
+                            ruleNote: `Working as an informal/gig worker without a Registered Labor Contract leaves you with no paper trail. The ¥1,500 is permanently lost.`
+                        };
+                    }
+                }
+            },
+            {
+                id: 'delivery_fine',
+                title: 'Rainstorm Traffic & Platform Penalty',
+                sectors: ['delivery'],
+                description: 'A sudden downpour floods the underpass near Guomao. Two lunch orders arrive six minutes past the algorithm’s countdown, and one soup container leaks.',
+                resolve: (state) => {
+                    return {
+                        cashDelta: -500,
+                        energyDelta: -1,
+                        hukouExtra: 0,
+                        ruleNote: `Platform algorithms deduct customer refunds and late penalties directly from rider balances (-¥500), regardless of weather conditions.`
+                    };
+                }
+            },
+            {
+                id: 'seasonal_flu',
+                title: 'High Fever in a Damp Basement Room',
+                sectors: ['all'],
+                description: 'Drafty windows and relentless exhaustion trigger a 39.2°C fever. You can barely stand during morning roll call.',
+                resolve: (state) => {
+                    const insured = state.docs.medicalInsurance;
+                    const cost = insured ? 150 : 600;
+                    const localCost = 60;
+                    return {
+                        cashDelta: -cost,
+                        energyDelta: -1,
+                        hukouExtra: Math.max(0, cost - localCost),
+                        ruleNote: insured
+                            ? `With Migrant Medical Insurance, IV fluids and fever medicine cost ¥150 (Beijing local rate: ¥60).`
+                            : `Paying out-of-pocket without Beijing hukou insurance cost ¥600 at the clinic (a Beijing local would pay ¥60).`
+                    };
+                }
+            },
+            {
+                id: 'permit_inspection',
+                title: 'Midnight Urban Village Inspection',
+                sectors: ['all'],
+                description: 'Neighborhood officials conduct a late-night residency and fire-safety sweep through your compound corridors, checking tenant paperwork.',
+                resolve: (state) => {
+                    if (state.docs.residencePermit) {
+                        return {
+                            cashDelta: 0,
+                            energyDelta: 0,
+                            hukouExtra: 0,
+                            ruleNote: `You presented your valid Temporary Residence Permit. The inspectors nodded and moved on without fining you.`
+                        };
+                    } else {
+                        return {
+                            cashDelta: -400,
+                            energyDelta: -1,
+                            hukouExtra: 400,
+                            ruleNote: `Lacking a Temporary Residence Permit, you were assessed a ¥400 administrative penalty and lost sleep (a local resident never faces permit checks).`
+                        };
+                    }
+                }
+            },
+            {
+                id: 'factory_speedup',
+                title: '“The Conveyor Belt Never Blinks”',
+                sectors: ['factory', 'domestic'],
+                description: 'An urgent export order doubles the line speed. Your fingers ache from repeating the same solder joint 4,000 times under fluorescent lights—yet the supervisor hands out cash envelopes for meeting quota.',
+                resolve: (state) => {
+                    return {
+                        cashDelta: +250,
+                        energyDelta: -1,
+                        hukouExtra: 0,
+                        ruleNote: `Line-speed quota bonus earned (+¥250), at the cost of -1 Energy.`
+                    };
+                }
+            },
+            {
+                id: 'hometown_kindness',
+                title: 'Steamed Buns from a Fellow Villager',
+                sectors: ['all'],
+                description: 'You run into an old neighbor from your home county near the bus depot. Over hot noodle soup and pickled vegetables, you share news from home and laugh for the first time in weeks.',
+                resolve: (state) => {
+                    return {
+                        cashDelta: 0,
+                        energyDelta: +1,
+                        hukouExtra: 0,
+                        ruleNote: `Solidarity among fellow migrant workers restores +1 Energy.`
+                    };
+                }
+            },
+            {
+                id: 'client_bonus',
+                title: 'Grateful Elderly Client’s Red Envelope',
+                sectors: ['domestic', 'delivery'],
+                description: 'An elderly retired professor whose apartment you cleaned—or whose heavy groceries you carried up five flights without an elevator—presses a thank-you tip into your hand.',
+                resolve: (state) => {
+                    return {
+                        cashDelta: +300,
+                        energyDelta: 0,
+                        hukouExtra: 0,
+                        ruleNote: `Personal appreciation added +¥300 directly to your pocket.`
+                    };
+                }
+            },
+            {
+                id: 'hometown_roof',
+                title: 'Leaking Roof Tile Back Home',
+                sectors: ['all'],
+                description: 'Your father calls on a crackling line: heavy rain damaged the kitchen roof in your rural village, and materials must be bought before the walls damp.',
+                resolve: (state) => {
+                    return {
+                        cashDelta: -450,
+                        energyDelta: 0,
+                        hukouExtra: 0,
+                        ruleNote: `Sent ¥450 immediately for emergency roof repairs back in the village.`
+                    };
+                }
+            }
+        ];
+
+        // --- GAME STATE ---
+        let state = {};
+
+        function initGameState() {
+            state = {
+                month: 1,
+                phase: 1,
+                cash: 1500,
+                energy: 10,
+                family: 0,
+                docs: {
+                    residencePermit: false,
+                    laborContract: false,
+                    medicalInsurance: false
+                },
+                selectedJobId: 'factory',
+                overtime: false,
+                wasInDormLastMonth: false,
+                pendingWages: 0,
+                totalRemitted: 0,
+                hukouExtraPaid: 0,
+                schoolPaymentsMade: 0,
+                purchasedThisRound: {
+                    rest: false,
+                    clinic: false,
+                    doc: false,
+                    school: false
+                },
+                usedEventIds: []
+            };
+        }
+
+        // --- DOM HELPERS ---
+        const $ = (id) => document.getElementById(id);
+
+        function showToast(title, message) {
+            $('toastTitle').textContent = title;
+            $('toastMessage').textContent = message;
+            $('toastModal').classList.remove('hidden');
+        }
+
+        $('closeToastBtn').addEventListener('click', () => {
+            $('toastModal').classList.add('hidden');
+        });
+
+        function addLog(text, highlightClass = 'bg-stone-100 border-stone-200') {
+            const logContainer = $('activityLog');
+            const entry = document.createElement('div');
+            entry.className = `p-2.5 rounded-lg border ${highlightClass} fade-in`;
+            entry.innerHTML = text;
+            logContainer.prepend(entry);
+        }
+
+        function getDocCount() {
+            return Object.values(state.docs).filter(Boolean).length;
+        }
+
+        function clamp(val, min, max) {
+            return Math.max(min, Math.min(max, val));
+        }
+
+        // --- HUD & SIDEBAR RENDERING ---
+        function updateHUD() {
+            $('hudMonth').textContent = state.month;
+            $('hudSeasonTitle').textContent = SEASONS[state.month - 1] || `Month ${state.month}`;
+
+            const phaseLabels = {
+                1: 'Phase 1 of 4: Choose Monthly Work',
+                2: 'Phase 2 of 4: Monthly Incident',
+                3: 'Phase 3 of 4: Rest, Care & Social Documents',
+                4: 'Phase 4 of 4: Wire Remittances Home'
+            };
+            $('hudPhaseLabel').textContent = phaseLabels[state.phase] || '';
+
+            document.querySelectorAll('.month-num').forEach(el => {
+                el.textContent = state.month;
+            });
+
+            // Cash
+            $('hudCash').textContent = `¥${state.cash.toLocaleString()}`;
+            $('hudCash').className = state.cash < 500
+                ? 'text-sm sm:text-base font-bold text-rose-700'
+                : 'text-sm sm:text-base font-bold text-emerald-800';
+
+            // Energy
+            $('hudEnergyText').textContent = `${state.energy}/10`;
+            $('hudEnergyBar').style.width = `${(state.energy / 10) * 100}%`;
+            $('hudEnergyBar').className = state.energy <= 3
+                ? 'bg-rose-600 h-full rounded-full transition-all duration-300'
+                : 'bg-amber-600 h-full rounded-full transition-all duration-300';
+
+            // Family
+            $('hudFamilyText').textContent = `${state.family}/10`;
+            $('hudFamilyBar').style.width = `${(state.family / 10) * 100}%`;
+
+            // Documents
+            const docCount = getDocCount();
+            $('hudDocsText').textContent = `${docCount}/3`;
+            $('sidebarDocsCount').textContent = `${docCount} / 3`;
+
+            const dots = $('hudDocsDots').children;
+            for (let i = 0; i < 3; i++) {
+                dots[i].className = i < docCount
+                    ? 'h-1.5 flex-1 rounded-full bg-sky-800'
+                    : 'h-1.5 flex-1 rounded-full bg-stone-300';
+            }
+
+            // Hukou extra counter
+            $('hudHukouTax').textContent = `¥${state.hukouExtraPaid.toLocaleString()}`;
+
+            // Pending wages banner
+            if (state.pendingWages > 0) {
+                $('pendingWageBanner').classList.remove('hidden');
+                $('pendingWageAmount').textContent = `¥${state.pendingWages.toLocaleString()}`;
+            } else {
+                $('pendingWageBanner').classList.add('hidden');
+            }
+
+            // Update Document Folder Sidebar
+            const docsList = $('sidebarDocsList');
+            docsList.innerHTML = '';
+            DOCUMENTS_META.forEach(doc => {
+                const owned = state.docs[doc.id];
+                const li = document.createElement('li');
+                li.className = `p-2.5 rounded-xl border ${owned ? 'bg-sky-50/80 border-sky-200 text-sky-950' : 'bg-stone-50 border-stone-200 text-stone-500'}`;
+                li.innerHTML = `
+                    <div class="flex items-center justify-between font-semibold">
+                        <span>${owned ? '✅' : '⬜'} ${doc.name}</span>
+                        <span class="font-cn text-[11px]">${doc.cn}</span>
+                    </div>
+                    <p class="text-[11px] mt-1 leading-snug ${owned ? 'text-sky-900' : 'text-stone-400'}">${doc.desc}</p>
+                `;
+                docsList.appendChild(li);
+            });
+        }
+
+        function setVisiblePhase(phaseNumber) {
+            state.phase = phaseNumber;
+            ['phase1Panel', 'phase2Panel', 'phase3Panel', 'phase4Panel'].forEach((id, idx) => {
+                if (idx + 1 === phaseNumber) {
+                    $(id).classList.remove('hidden');
+                } else {
+                    $(id).classList.add('hidden');
+                }
+            });
+            updateHUD();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- PHASE 1: JOB SELECTION ---
+        function renderPhase1() {
+            const grid = $('jobCardsGrid');
+            grid.innerHTML = '';
+
+            $('dormStatusBadge').textContent = state.wasInDormLastMonth
+                ? 'Housing: Company Dorm (Leaving costs ¥600 deposit)'
+                : 'Housing: No Active Dorm Lock-in';
+
+            Object.values(JOBS).forEach(job => {
+                const isSelected = state.selectedJobId === job.id;
+                const card = document.createElement('div');
+                card.className = `p-4 rounded-xl border-2 transition cursor-pointer ${
+                    isSelected
+                        ? 'border-[#1f2421] bg-[#f8f5ee] shadow-sm'
+                        : 'border-stone-200 bg-white hover:border-stone-400'
+                }`;
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="font-bold text-stone-900 text-base">${job.name}</div>
+                            <div class="font-cn text-xs text-stone-500">${job.cn}</div>
+                        </div>
+                        <span class="text-sm font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
+                            ¥${job.pay.toLocaleString()}/mo
+                        </span>
+                    </div>
+                    <div class="mt-3 flex flex-wrap gap-1.5 text-[11px] font-semibold">
+                        <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900">Energy: -${job.energyCost}</span>
+                        <span class="px-2 py-0.5 rounded ${job.rent === 0 ? 'bg-sky-100 text-sky-900' : 'bg-stone-200 text-stone-800'}">
+                            Rent: ${job.rent === 0 ? '¥0 (Dorm)' : `¥${job.rent}/mo`}
+                        </span>
+                    </div>
+                    <p class="text-xs text-stone-700 mt-2.5"><strong>Perk:</strong> ${job.perk}</p>
+                    <p class="text-[11px] text-stone-500 mt-1"><strong>Trade-off:</strong> ${job.tradeoff}</p>
+                `;
+                card.addEventListener('click', () => {
+                    state.selectedJobId = job.id;
+                    renderPhase1();
+                });
+                grid.appendChild(card);
+            });
+
+            updatePhase1Summary();
+        }
+
+        function calculateJobMath() {
+            const job = JOBS[state.selectedJobId];
+            const overtimeBonus = state.overtime ? Math.round(job.pay * 0.25) : 0;
+            const grossPay = job.pay + overtimeBonus;
+            const livingCost = 600; // Food & transit
+            const rentCost = job.rent;
+            const depositPenalty = (state.wasInDormLastMonth && !job.hasDorm) ? 600 : 0;
+            const recoveredWages = state.pendingWages;
+            const netCashChange = grossPay + recoveredWages - livingCost - rentCost - depositPenalty;
+            const totalEnergyCost = job.energyCost + (state.overtime ? 1 : 0);
+
+            return {
+                job,
+                overtimeBonus,
+                grossPay,
+                livingCost,
+                rentCost,
+                depositPenalty,
+                recoveredWages,
+                netCashChange,
+                totalEnergyCost
+            };
+        }
+
+        function updatePhase1Summary() {
+            const m = calculateJobMath();
+            const projectedCash = state.cash + m.netCashChange;
+            const projectedEnergy = state.energy - m.totalEnergyCost;
+
+            $('phase1SummaryBox').innerHTML = `
+                <div class="font-bold text-stone-800 mb-2">Monthly Shift &amp; Expense Breakdown</div>
+                <div class="grid grid-cols-2 gap-y-1.5 text-xs">
+                    <span class="text-stone-600">Base Wage (${m.job.name}):</span>
+                    <span class="text-right font-semibold text-emerald-800">+¥${m.job.pay.toLocaleString()}</span>
+
+                    ${m.overtimeBonus > 0 ? `
+                        <span class="text-stone-600">Overtime Pay (+25%):</span>
+                        <span class="text-right font-semibold text-emerald-800">+¥${m.overtimeBonus.toLocaleString()}</span>
+                    ` : ''}
+
+                    ${m.recoveredWages > 0 ? `
+                        <span class="text-amber-800 font-semibold">Recovered Withheld Wages:</span>
+                        <span class="text-right font-bold text-emerald-800">+¥${m.recoveredWages.toLocaleString()}</span>
+                    ` : ''}
+
+                    <span class="text-stone-600">Basic Food &amp; Transit:</span>
+                    <span class="text-right font-semibold text-rose-700">-¥${m.livingCost}</span>
+
+                    <span class="text-stone-600">Monthly Housing Rent:</span>
+                    <span class="text-right font-semibold ${m.rentCost > 0 ? 'text-rose-700' : 'text-stone-500'}">-¥${m.rentCost}</span>
+
+                    ${m.depositPenalty > 0 ? `
+                        <span class="text-rose-800 font-semibold">Forfeited Dorm Deposit Penalty:</span>
+                        <span class="text-right font-bold text-rose-700">-¥${m.depositPenalty}</span>
+                    ` : ''}
+                </div>
+                <div class="mt-3 pt-2.5 border-t border-stone-200 flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+                    <span>Net Cash After Shift: <span class="${projectedCash < 0 ? 'text-rose-700' : 'text-emerald-800'}">¥${projectedCash.toLocaleString()}</span></span>
+                    <span>Energy After Shift: <span class="${projectedEnergy <= 0 ? 'text-rose-700' : 'text-amber-800'}">${Math.max(0, projectedEnergy)}/10 (-${m.totalEnergyCost})</span></span>
+                </div>
+                ${projectedEnergy <= 0 ? `
+                    <div class="mt-2 text-xs text-rose-700 font-medium">
+                        ⚠️ Warning: This workload will push your Energy to 0, triggering emergency exhaustion!
+                    </div>
+                ` : ''}
+            `;
+        }
+
+        $('overtimeCheckbox').addEventListener('change', (e) => {
+            state.overtime = e.target.checked;
+            updatePhase1Summary();
+        });
+
+        $('confirmJobBtn').addEventListener('click', () => {
+            const m = calculateJobMath();
+
+            state.cash += m.netCashChange;
+            state.energy -= m.totalEnergyCost;
+            state.wasInDormLastMonth = m.job.hasDorm;
+
+            if (m.recoveredWages > 0) {
+                addLog(`<span class="font-bold text-emerald-800">Wage Claim Paid:</span> Recovered ¥${m.recoveredWages.toLocaleString()} in previously withheld wages.`, 'bg-emerald-50 border-emerald-200');
+                state.pendingWages = 0;
+            }
+
+            addLog(`<span class="font-bold">Month ${state.month} Work (${m.job.name}${state.overtime ? ' + Overtime' : ''}):</span> Net ${m.netCashChange >= 0 ? '+' : ''}¥${m.netCashChange.toLocaleString()}, Energy -${m.totalEnergyCost}.`);
+
+            checkExhaustionAndTriggerEvent(m.job);
+        });
+
+        // --- PHASE 2: RANDOM EVENT ---
+        function checkExhaustionAndTriggerEvent(job) {
+            // Check for physical collapse if Energy <= 0
+            if (state.energy <= 0) {
+                const insured = state.docs.medicalInsurance;
+                const hospitalCost = insured ? 300 : 1100;
+                const localCost = 100;
+                const extra = Math.max(0, hospitalCost - localCost);
+
+                state.energy = 3; // Forced recovery bed rest
+                state.cash -= hospitalCost;
+                state.hukouExtraPaid += extra;
+
+                $('eventJobTag').textContent = 'Medical Emergency';
+                $('eventTitle').textContent = 'Physical Collapse from Overwork';
+                $('eventDescription').textContent = 'Your body finally gives out. Dizzy and dehydrated after relentless hours, you collapse outside the station and wake up in an emergency ward receiving glucose drips.';
+                $('eventRuleBox').innerHTML = insured
+                    ? `<p class="text-sky-900 font-medium">Your Migrant Medical Insurance covered most of the emergency IV treatment. You paid <strong>¥${hospitalCost}</strong> (Local resident rate: ¥${localCost}), and doctors ordered mandatory rest (Energy restored to 3/10).</p>`
+                    : `<p class="text-rose-900 font-medium">Without Medical Insurance or a Beijing hukou, the emergency ward charged <strong>¥${hospitalCost}</strong> out-of-pocket (a local resident would pay ¥${localCost}). Mandatory rest restores Energy to 3/10.</p>`;
+
+                $('eventOutcomeBadges').innerHTML = `
+                    <span class="px-3 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-900 border border-rose-200">Cash: -¥${hospitalCost}</span>
+                    <span class="px-3 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200">Energy Reset: 3/10</span>
+                `;
+
+                addLog(`<span class="font-bold text-rose-800">Exhaustion Collapse:</span> Hospitalized (-¥${hospitalCost}), Energy reset to 3/10.`, 'bg-rose-50 border-rose-200');
+                setVisiblePhase(2);
+                return;
+            }
+
+            // Pick a relevant random event
+            const eligible = EVENTS_DECK.filter(ev =>
+                (ev.sectors.includes('all') || ev.sectors.includes(job.id)) &&
+                !state.usedEventIds.includes(ev.id)
+            );
+
+            // Reset pool if exhausted
+            const pool = eligible.length > 0 ? eligible : EVENTS_DECK.filter(ev => ev.sectors.includes('all') || ev.sectors.includes(job.id));
+            const chosenEvent = pool[Math.floor(Math.random() * pool.length)];
+            state.usedEventIds.push(chosenEvent.id);
+
+            const outcome = chosenEvent.resolve(state, job);
+
+            state.cash += outcome.cashDelta;
+            state.energy = clamp(state.energy + outcome.energyDelta, 1, 10);
+            state.hukouExtraPaid += outcome.hukouExtra;
+
+            $('eventJobTag').textContent = job.name;
+            $('eventTitle').textContent = chosenEvent.title;
+            $('eventDescription').textContent = chosenEvent.description;
+            $('eventRuleBox').innerHTML = `<p class="text-stone-800 leading-relaxed">${outcome.ruleNote}</p>`;
+
+            let badgesHTML = '';
+            if (outcome.cashDelta !== 0) {
+                const pos = outcome.cashDelta > 0;
+                badgesHTML += `<span class="px-3 py-1 rounded-lg text-xs font-bold ${pos ? 'bg-emerald-100 text-emerald-900 border-emerald-200' : 'bg-rose-100 text-rose-900 border-rose-200'} border">Cash: ${pos ? '+' : ''}¥${outcome.cashDelta}</span>`;
+            }
+            if (outcome.energyDelta !== 0) {
+                const pos = outcome.energyDelta > 0;
+                badgesHTML += `<span class="px-3 py-1 rounded-lg text-xs font-bold ${pos ? 'bg-emerald-100 text-emerald-900 border-emerald-200' : 'bg-amber-100 text-amber-900 border-amber-200'} border">Energy: ${pos ? '+' : ''}${outcome.energyDelta}</span>`;
+            }
+            if (outcome.cashDelta === 0 && outcome.energyDelta === 0) {
+                badgesHTML += `<span class="px-3 py-1 rounded-lg text-xs font-bold bg-sky-100 text-sky-900 border border-sky-200">Protected by Documents (¥0 Loss)</span>`;
+            }
+            $('eventOutcomeBadges').innerHTML = badgesHTML;
+
+            addLog(`<span class="font-bold">Event — ${chosenEvent.title}:</span> ${outcome.cashDelta !== 0 ? (outcome.cashDelta > 0 ? `+¥${outcome.cashDelta}` : `-¥${Math.abs(outcome.cashDelta)}`) : '¥0'}, Energy ${outcome.energyDelta >= 0 ? '+' : ''}${outcome.energyDelta}.`);
+
+            setVisiblePhase(2);
+        }
+
+        $('toPhase3Btn').addEventListener('click', () => {
+            state.purchasedThisRound = { rest: false, clinic: false, doc: false, school: false };
+            renderPhase3();
+            setVisiblePhase(3);
+        });
+
+        // --- PHASE 3: SPEND, SELF-CARE & DOCUMENTS ---
+        function renderPhase3() {
+            $('phase3CashDisplay').textContent = `¥${state.cash.toLocaleString()}`;
+            const container = $('shopActionsGrid');
+            container.innerHTML = '';
+
+            // 1. Day of Rest & Good Meal
+            const restCost = 250;
+            container.appendChild(createShopCard({
+                title: 'Day of Rest & Hot Home-Style Meal',
+                subtitle: 'Skip odd jobs for a day, sleep in, and eat nutritious meat and vegetables.',
+                cost: restCost,
+                localNote: 'Same market price for all residents',
+                effectText: '+2 Energy',
+                disabled: state.purchasedThisRound.rest || state.cash < restCost || state.energy >= 10,
+                buttonLabel: state.purchasedThisRound.rest ? 'Purchased' : (state.energy >= 10 ? 'Energy Full' : `Spend ¥${restCost}`),
+                onBuy: () => {
+                    state.cash -= restCost;
+                    state.energy = clamp(state.energy + 2, 0, 10);
+                    state.purchasedThisRound.rest = true;
+                    addLog(`<span class="font-bold">Rest Day:</span> Spent ¥${restCost} (+2 Energy).`);
+                    renderPhase3();
+                    updateHUD();
+                }
+            }));
+
+            // 2. Clinic Checkup & Medicine (Hukou disparity)
+            const insured = state.docs.medicalInsurance;
+            const clinicCost = insured ? 120 : 450;
+            const localClinicCost = 50;
+            container.appendChild(createShopCard({
+                title: 'District Clinic Checkup & Tonic',
+                subtitle: insured
+                    ? 'Co-pay rate unlocked via your Migrant Medical Insurance.'
+                    : 'Uninsured non-hukou rate at Beijing outpatient clinic.',
+                cost: clinicCost,
+                localNote: `Beijing Hukou Resident Rate: ¥${localClinicCost}`,
+                effectText: '+2 Energy',
+                disabled: state.purchasedThisRound.clinic || state.cash < clinicCost || state.energy >= 10,
+                buttonLabel: state.purchasedThisRound.clinic ? 'Visited Clinic' : (state.energy >= 10 ? 'Energy Full' : `Pay ¥${clinicCost}`),
+                onBuy: () => {
+                    state.cash -= clinicCost;
+                    state.energy = clamp(state.energy + 2, 0, 10);
+                    state.hukouExtraPaid += Math.max(0, clinicCost - localClinicCost);
+                    state.purchasedThisRound.clinic = true;
+                    addLog(`<span class="font-bold">Clinic Visit:</span> Paid ¥${clinicCost} (+2 Energy).`);
+                    renderPhase3();
+                    updateHUD();
+                }
+            }));
+
+            // 3. Next Sequential Social Document
+            const nextDoc = DOCUMENTS_META.find(d => !state.docs[d.id]);
+            if (nextDoc) {
+                container.appendChild(createShopCard({
+                    title: `Apply for Document (${nextDoc.step}/3): ${nextDoc.name}`,
+                    subtitle: nextDoc.desc,
+                    cost: nextDoc.cost,
+                    localNote: `Beijing Hukou Resident Cost: ¥${nextDoc.localCost}`,
+                    effectText: '+1 Social Document',
+                    disabled: state.purchasedThisRound.doc || state.cash < nextDoc.cost,
+                    buttonLabel: state.purchasedThisRound.doc ? 'Application Filed' : `Apply (¥${nextDoc.cost})`,
+                    onBuy: () => {
+                        state.cash -= nextDoc.cost;
+                        state.docs[nextDoc.id] = true;
+                        state.hukouExtraPaid += Math.max(0, nextDoc.cost - nextDoc.localCost);
+                        state.purchasedThisRound.doc = true;
+                        addLog(`<span class="font-bold text-sky-900">Document Obtained:</span> ${nextDoc.name} (-¥${nextDoc.cost}).`, 'bg-sky-50 border-sky-200');
+                        renderPhase3();
+                        updateHUD();
+                    }
+                }));
+            } else {
+                const allDocsBanner = document.createElement('div');
+                allDocsBanner.className = 'p-4 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-950 font-medium';
+                allDocsBanner.textContent = '✅ All 3 Protective Social Documents Obtained! You now have full residency, contract, and medical protections.';
+                container.appendChild(allDocsBanner);
+            }
+
+            // 4. Child's Migrant School Placement Fee (Major Hukou disparity)
+            const schoolCost = 1200;
+            const maxSchoolReached = state.schoolPaymentsMade >= 2;
+            container.appendChild(createShopCard({
+                title: `Pay Child’s Beijing Migrant School Term Fee (${state.schoolPaymentsMade}/2 Paid)`,
+                subtitle: 'Without a local hukou, public schools require steep sponsorship/placement fees to bring your child to study near you.',
+                cost: schoolCost,
+                localNote: 'Beijing Hukou Resident Cost: ¥0 (Free compulsory public seat)',
+                effectText: '+2 Family Score',
+                disabled: state.purchasedThisRound.school || state.cash < schoolCost || maxSchoolReached,
+                buttonLabel: maxSchoolReached ? 'Full Year Tuition Paid' : (state.purchasedThisRound.school ? 'Paid This Month' : `Pay ¥${schoolCost}`),
+                onBuy: () => {
+                    state.cash -= schoolCost;
+                    state.family = clamp(state.family + 2, 0, 10);
+                    state.schoolPaymentsMade += 1;
+                    state.hukouExtraPaid += schoolCost;
+                    state.purchasedThisRound.school = true;
+                    addLog(`<span class="font-bold text-rose-900">Child’s School Fee:</span> Paid ¥${schoolCost} non-hukou placement fee (+2 Family Score).`, 'bg-rose-50 border-rose-200');
+                    renderPhase3();
+                    updateHUD();
+                }
+            }));
+        }
+
+        function createShopCard({ title, subtitle, cost, localNote, effectText, disabled, buttonLabel, onBuy }) {
+            const div = document.createElement('div');
+            div.className = 'p-4 rounded-xl bg-white border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4';
+            div.innerHTML = `
+                <div class="space-y-1 flex-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h4 class="font-bold text-stone-900 text-sm">${title}</h4>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">${effectText}</span>
+                    </div>
+                    <p class="text-xs text-stone-600 leading-relaxed">${subtitle}</p>
+                    <div class="text-[11px] font-medium text-[#b54434]">${localNote}</div>
+                </div>
+                <button type="button" ${disabled ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm shrink-0 transition ${
+                    disabled
+                        ? 'bg-stone-200 text-stone-400 cursor-not-allowed'
+                        : 'bg-[#374b5c] hover:bg-[#293947] text-white shadow-xs cursor-pointer'
+                }">
+                    ${buttonLabel}
+                </button>
+            `;
+            if (!disabled) {
+                div.querySelector('button').addEventListener('click', onBuy);
+            }
+            return div;
+        }
+
+        $('toPhase4Btn').addEventListener('click', () => {
+            setupPhase4();
+            setVisiblePhase(4);
+        });
+
+        // --- PHASE 4: REMITTANCES ---
+        function setupPhase4() {
+            $('phase4CashDisplay').textContent = `¥${state.cash.toLocaleString()}`;
+            const slider = $('remittanceSlider');
+            const maxSendable = Math.max(0, Math.floor(state.cash / 100) * 100);
+            slider.max = maxSendable;
+            slider.value = 0;
+            updateRemittancePreview(0);
+        }
+
+        function calculateRemittanceFamilyDelta(amount) {
+            if (amount === 0) return -1;
+            if (amount < 600) return 0;
+            if (amount < 1200) return 1;
+            return 2;
+        }
+
+        function updateRemittancePreview(amount) {
+            $('remittanceValueLabel').textContent = `¥${amount.toLocaleString()}`;
+            const famDelta = calculateRemittanceFamilyDelta(amount);
+            const impactEl = $('remitFamilyImpact');
+
+            if (famDelta > 0) {
+                impactEl.textContent = `+${famDelta} Family Score`;
+                impactEl.className = 'font-bold text-emerald-700';
+            } else if (famDelta === 0) {
+                impactEl.textContent = `0 (Maintains current bond)`;
+                impactEl.className = 'font-bold text-stone-700';
+            } else {
+                impactEl.textContent = `-1 Family Score (Bills unpaid at home)`;
+                impactEl.className = 'font-bold text-rose-700';
+            }
+
+            const remaining = state.cash - amount;
+            $('remitRemainingCash').textContent = `¥${remaining.toLocaleString()}`;
+
+            if (remaining < 800) {
+                $('lowCashWarning').classList.remove('hidden');
+            } else {
+                $('lowCashWarning').classList.add('hidden');
+            }
+        }
+
+        $('remittanceSlider').addEventListener('input', (e) => {
+            updateRemittancePreview(parseInt(e.target.value, 10) || 0);
+        });
+
+        document.querySelectorAll('.remit-preset').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const desired = parseInt(btn.getAttribute('data-remit'), 10);
+                const maxAllowed = parseInt($('remittanceSlider').max, 10);
+                if (desired > maxAllowed) {
+                    showToast('Insufficient Cash', `You only have ¥${state.cash.toLocaleString()} available to send right now.`);
+                    $('remittanceSlider').value = maxAllowed;
+                    updateRemittancePreview(maxAllowed);
+                } else {
+                    $('remittanceSlider').value = desired;
+                    updateRemittancePreview(desired);
+                }
+            });
+        });
+
+        $('finishMonthBtn').addEventListener('click', () => {
+            const amount = parseInt($('remittanceSlider').value, 10) || 0;
+            const famDelta = calculateRemittanceFamilyDelta(amount);
+
+            state.cash -= amount;
+            state.totalRemitted += amount;
+            state.family = clamp(state.family + famDelta, 0, 10);
+
+            addLog(`<span class="font-bold text-[#2e6f57]">Month ${state.month} Remittance:</span> Sent ¥${amount.toLocaleString()} home (Family ${famDelta >= 0 ? '+' : ''}${famDelta}).`, 'bg-emerald-50/70 border-emerald-200');
+
+            if (state.month >= 12) {
+                showEndingScreen();
+            } else {
+                state.month += 1;
+                state.overtime = false;
+                $('overtimeCheckbox').checked = false;
+                renderPhase1();
+                setVisiblePhase(1);
+            }
+        });
+
+        // --- ENDING EVALUATION SCREEN ---
+        function showEndingScreen() {
+            $('hudHeader').classList.add('hidden');
+            $('gameWorkspace').classList.add('hidden');
+            $('endingScreen').classList.remove('hidden');
+
+            const docCount = getDocCount();
+            $('endCash').textContent = `¥${state.cash.toLocaleString()}`;
+            $('endEnergy').textContent = `${state.energy} / 10`;
+            $('endFamily').textContent = `${state.family} / 10`;
+            $('endFamilyNote').textContent = `Total remitted: ¥${state.totalRemitted.toLocaleString()}`;
+            $('endDocs').textContent = `${docCount} / 3`;
+
+            $('endHukouDiff').textContent = `+¥${state.hukouExtraPaid.toLocaleString()} Extra Paid`;
+            $('endHukouDiffInline').textContent = `¥${state.hukouExtraPaid.toLocaleString()}`;
+            $('endTotalRemittedInline').textContent = `¥${state.totalRemitted.toLocaleString()}`;
+
+            // Generate nuanced, non-judgmental social-realist narrative
+            let title = '';
+            let story = '';
+
+            if (state.family >= 7 && state.cash >= 2500 && state.energy >= 5) {
+                title = 'A Hard-Won Reunion Under Red Lanterns';
+                story = `You return to your village with ¥${state.cash.toLocaleString()} in savings after wiring ¥${state.totalRemitted.toLocaleString()} across the year. Your family greets you warmly at the courtyard gate—your remittances kept the household afloat and funded schooling. Yet your calloused hands and ${docCount}/3 official papers tell the quiet truth of how carefully you had to ration every yuan in Beijing.`;
+            } else if (state.energy <= 3) {
+                title = 'The Weight Carried in Your Bones';
+                story = `You survived twelve months in Beijing and brought home ¥${state.cash.toLocaleString()} (plus ¥${state.totalRemitted.toLocaleString()} sent earlier), but the city extracted its price from your body. With Energy at ${state.energy}/10, every joint aches as the train pulls into your home county. Like countless workers on assembly lines and construction sites, you traded physical health for your family’s tomorrow.`;
+            } else if (state.family <= 3) {
+                title = 'Stranded Between Two Worlds';
+                story = `Navigating Beijing’s high rents, clinic bills, and ¥${state.hukouExtraPaid.toLocaleString()} in extra non-hukou expenses left little margin to send home (¥${state.totalRemitted.toLocaleString()} total). Sitting quietly on the train home, you feel the silent distance that grows when survival in the city consumes the very wages meant for the village.`;
+            } else if (docCount === 3) {
+                title = 'Paper Shields in an Unforgiving City';
+                story = `Against steep bureaucratic hurdles, you secured all 3 protective documents—Residence Permit, Labor Contract, and Medical Insurance—while still sending ¥${state.totalRemitted.toLocaleString()} home and saving ¥${state.cash.toLocaleString()}. Even with every permit in your folder, the year proved how much harder a migrant worker must labor just to stand on level ground.`;
+            } else {
+                title = 'Another Year Written in Dust and Sweat';
+                story = `You return for Spring Festival with ¥${state.cash.toLocaleString()} in your pocket, ${state.family}/10 in family standing, and ${state.energy}/10 energy remaining. No single choice could satisfy every demand at once—saving meant sacrificing rest, sending money home meant risking emergencies, and lacking a local hukou meant paying extra at every turn.`;
+            }
+
+            $('endingRankTitle').textContent = title;
+            $('endingNarrative').textContent = story;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- START & RESTART HANDLERS ---
+        $('startGameBtn').addEventListener('click', () => {
+            initGameState();
+            $('introScreen').classList.add('hidden');
+            $('hudHeader').classList.remove('hidden');
+            $('gameWorkspace').classList.remove('hidden');
+            renderPhase1();
+            setVisiblePhase(1);
+        });
+
+        $('restartGameBtn').addEventListener('click', () => {
+            initGameState();
+            $('activityLog').innerHTML = `
+                <div class="p-2.5 rounded-lg bg-stone-100 border border-stone-200">
+                    <span class="font-bold text-stone-900">Month 1 Arrival:</span> Stepped off the train at Beijing West Station with ¥1,500 sewn into your inner jacket pocket.
+                </div>
+            `;
+            $('endingScreen').classList.add('hidden');
+            $('hudHeader').classList.remove('hidden');
+            $('gameWorkspace').classList.remove('hidden');
+            $('overtimeCheckbox').checked = false;
+            renderPhase1();
+            setVisiblePhase(1);
+        });
+    </script>
+</body>
+</html>
