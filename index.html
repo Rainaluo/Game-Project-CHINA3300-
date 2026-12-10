@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dagong Days (打工日记) — A Year in Beijing</title>
+    <title>Dagong Days (Working Days) — A Year in Beijing, 2025</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -84,9 +84,151 @@
             from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
+
+        /* Arrival scene (opening animation) */
+        #arrivalScene { position: fixed; inset: 0; z-index: 60; background: #efe9da; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; transition: opacity 0.5s ease; }
+        #arrivalScene.hidden { display: none; }
+        #arrivalScene.leaving { opacity: 0; }
+        #arrivalScene svg { width: 100%; max-width: 900px; height: auto; overflow: hidden; }
+        #arrivalScene .train { transform: translateX(-1000px); }
+        #arrivalScene .door { opacity: 0; }
+        #arrivalScene .person { opacity: 0; transform: translateX(353px); }
+        #arrivalScene .leg-a, #arrivalScene .leg-b { transform-box: fill-box; transform-origin: top center; }
+        #arrivalScene .caption { opacity: 0; text-align: center; margin-top: 18px; }
+        #arrivalScene.play .train { animation: trainIn 2.3s cubic-bezier(.1,.7,.2,1) forwards; }
+        #arrivalScene.play .door { animation: fadeOn 0.4s 2.5s forwards; }
+        #arrivalScene.play .person { animation: personWalk 4s linear 2.8s forwards; }
+        #arrivalScene.play .leg-a { animation: stepA 0.6s ease-in-out 2.8s 7; }
+        #arrivalScene.play .leg-b { animation: stepB 0.6s ease-in-out 2.8s 7; }
+        #arrivalScene.play .caption { animation: fadeOn 1s 3.6s forwards; }
+        @keyframes trainIn { to { transform: translateX(0); } }
+        @keyframes fadeOn { to { opacity: 1; } }
+        @keyframes personWalk { 0% { opacity: 1; transform: translateX(353px); } 100% { opacity: 1; transform: translateX(640px); } }
+        @keyframes stepA { 0%,100% { transform: rotate(-22deg); } 50% { transform: rotate(22deg); } }
+        @keyframes stepB { 0%,100% { transform: rotate(22deg); } 50% { transform: rotate(-22deg); } }
+        @media (prefers-reduced-motion: reduce) {
+            #arrivalScene.play .train, #arrivalScene.play .door, #arrivalScene.play .person, #arrivalScene.play .caption, #arrivalScene.play .leg-a, #arrivalScene.play .leg-b { animation: none; }
+            #arrivalScene.play .train { transform: none; }
+            #arrivalScene.play .door, #arrivalScene.play .caption { opacity: 1; }
+            #arrivalScene.play .person { opacity: 1; transform: translateX(640px); }
+        }
+
+        /* Departure scene (ending animation) */
+        #departureScene { position: fixed; inset: 0; z-index: 60; background: #141c2b; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; transition: opacity 0.6s ease; }
+        #departureScene.hidden { display: none; }
+        #departureScene.leaving { opacity: 0; }
+        #departureScene svg { width: 100%; max-width: 900px; height: auto; position: relative; z-index: 1; }
+        #fireworksCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+        #departureScene .dtrain { transform: translateX(0); }
+        #departureScene .dperson { transform: translateX(60px); opacity: 1; }
+        #departureScene .leg-a, #departureScene .leg-b { transform-box: fill-box; transform-origin: top center; }
+        #departureScene .dcaption { opacity: 0; text-align: center; margin-top: 18px; position: relative; z-index: 3; }
+        #departureScene .dcaption p:first-child { color: #ffffff; }
+        #departureScene .dcaption p:last-child { color: #cfd6d2; }
+        #departureScene.play .dperson { animation: boardWalk 3s linear forwards, boardFade 0.4s 3s forwards; }
+        #departureScene.play .leg-a { animation: stepA 0.6s ease-in-out 0s 5; }
+        #departureScene.play .leg-b { animation: stepB 0.6s ease-in-out 0s 5; }
+        #departureScene.play .dtrain { animation: trainOut 2.6s cubic-bezier(.6,0,.9,.6) 3.8s forwards; }
+        #departureScene.play .dcaption { animation: fadeOn 1s 5.4s forwards; }
+        @keyframes boardWalk { from { transform: translateX(60px); } to { transform: translateX(353px); } }
+        @keyframes boardFade { to { opacity: 0; } }
+        @keyframes trainOut { to { transform: translateX(1100px); } }
+        @media (prefers-reduced-motion: reduce) {
+            #departureScene.play .dperson, #departureScene.play .dtrain, #departureScene.play .leg-a, #departureScene.play .leg-b, #departureScene.play .dcaption { animation: none; }
+            #departureScene.play .dperson { opacity: 0; }
+            #departureScene.play .dcaption { opacity: 1; }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-amber-200 selection:text-stone-900">
+
+    <!-- Ending animation: boarding the train home, then fireworks -->
+    <div id="departureScene" class="hidden" role="img" aria-label="Animation: the worker boards the train home for Spring Festival, and fireworks light up the night sky.">
+        <button id="skipDepartureBtn" type="button" class="absolute top-4 right-4 text-sm font-semibold text-stone-200 hover:text-white px-3 py-1.5 rounded-lg border border-stone-500 cursor-pointer" style="top: max(16px, env(safe-area-inset-top)); z-index: 4;">Skip</button>
+        <canvas id="fireworksCanvas" aria-hidden="true"></canvas>
+        <svg viewBox="0 0 800 340" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="800" height="340" fill="#141c2b"/>
+            <g fill="#f4f1ea" opacity="0.7">
+                <circle cx="60" cy="40" r="1.5"/><circle cx="180" cy="70" r="1.2"/><circle cx="300" cy="30" r="1.5"/>
+                <circle cx="430" cy="60" r="1.2"/><circle cx="560" cy="35" r="1.5"/><circle cx="690" cy="75" r="1.2"/><circle cx="750" cy="25" r="1.5"/>
+            </g>
+            <g fill="#1d2738">
+                <rect x="30" y="150" width="60" height="140"/><rect x="100" y="110" width="50" height="180"/>
+                <rect x="160" y="170" width="70" height="120"/><rect x="560" y="130" width="60" height="160"/>
+                <rect x="630" y="90" width="55" height="200"/><rect x="695" y="160" width="75" height="130"/>
+            </g>
+            <g fill="#e8c46a" opacity="0.8">
+                <rect x="45" y="170" width="8" height="8"/><rect x="115" y="140" width="8" height="8"/><rect x="645" y="120" width="8" height="8"/><rect x="710" y="190" width="8" height="8"/>
+            </g>
+            <rect x="0" y="290" width="800" height="50" fill="#3b4440"/>
+            <rect x="0" y="293" width="800" height="4" fill="#b88228"/>
+            <g class="dtrain">
+                <rect x="20" y="130" width="660" height="160" rx="12" fill="#374b5c"/>
+                <rect x="20" y="215" width="660" height="10" fill="#b54434"/>
+                <g fill="#f2d98a">
+                    <rect x="50" y="150" width="60" height="42" rx="4"/><rect x="130" y="150" width="60" height="42" rx="4"/>
+                    <rect x="210" y="150" width="60" height="42" rx="4"/><rect x="420" y="150" width="60" height="42" rx="4"/>
+                    <rect x="500" y="150" width="60" height="42" rx="4"/><rect x="580" y="150" width="60" height="42" rx="4"/>
+                </g>
+                <rect x="328" y="148" width="50" height="142" rx="3" fill="#252f38"/>
+                <rect x="332" y="152" width="42" height="138" fill="#e8c46a"/>
+            </g>
+            <g class="dperson">
+                <g class="leg-a"><rect x="-6" y="262" width="6" height="28" rx="3" fill="#0f1411"/></g>
+                <g class="leg-b"><rect x="1" y="262" width="6" height="28" rx="3" fill="#1f2421"/></g>
+                <rect x="-8" y="228" width="16" height="38" rx="6" fill="#2e6f57"/>
+                <circle cx="0" cy="218" r="10" fill="#d9b48f"/>
+                <path d="M-10 216 Q0 200 10 216 Z" fill="#0f1411"/>
+                <rect x="8" y="246" width="22" height="26" rx="3" fill="#b88228"/>
+                <path d="M12 246 L26 272 M20 246 L30 262" stroke="#8a5e1a" stroke-width="2" fill="none"/>
+                <rect x="6" y="236" width="4" height="18" rx="2" fill="#2e6f57"/>
+            </g>
+        </svg>
+        <div class="dcaption">
+            <p class="font-editorial text-xl sm:text-2xl font-bold text-white">The Train Home · Spring Festival</p>
+            <p class="text-sm sm:text-base text-stone-300 mt-1">Twelve months later, you are on your way home.</p>
+        </div>
+    </div>
+
+    <!-- Opening animation: arrival at Beijing West Station -->
+    <div id="arrivalScene" class="hidden" role="img" aria-label="Animation: a train arrives and a migrant worker with a woven bag steps onto the platform at Beijing West Station.">
+        <button id="skipArrivalBtn" type="button" class="absolute top-4 right-4 text-sm font-semibold text-stone-600 hover:text-stone-900 px-3 py-1.5 rounded-lg border border-stone-400 cursor-pointer" style="top: max(16px, env(safe-area-inset-top));">Skip</button>
+        <svg viewBox="0 0 800 340" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="0" y="0" width="800" height="340" fill="#efe9da"/>
+            <g fill="#d3ccb9">
+                <rect x="30" y="150" width="60" height="140"/><rect x="100" y="110" width="50" height="180"/>
+                <rect x="160" y="170" width="70" height="120"/><rect x="560" y="130" width="60" height="160"/>
+                <rect x="630" y="90" width="55" height="200"/><rect x="695" y="160" width="75" height="130"/>
+            </g>
+            <rect x="0" y="290" width="800" height="50" fill="#8a8f8b"/>
+            <rect x="0" y="293" width="800" height="4" fill="#b88228"/>
+            <g class="train">
+                <rect x="20" y="130" width="660" height="160" rx="12" fill="#374b5c"/>
+                <rect x="20" y="215" width="660" height="10" fill="#b54434"/>
+                <g fill="#f4f1ea">
+                    <rect x="50" y="150" width="60" height="42" rx="4"/><rect x="130" y="150" width="60" height="42" rx="4"/>
+                    <rect x="210" y="150" width="60" height="42" rx="4"/><rect x="420" y="150" width="60" height="42" rx="4"/>
+                    <rect x="500" y="150" width="60" height="42" rx="4"/><rect x="580" y="150" width="60" height="42" rx="4"/>
+                </g>
+                <rect x="328" y="148" width="50" height="142" rx="3" fill="#252f38"/>
+                <rect class="door" x="332" y="152" width="42" height="138" fill="#e8dfc6"/>
+            </g>
+            <g class="person">
+                <g class="leg-a"><rect x="-6" y="262" width="6" height="28" rx="3" fill="#1f2421"/></g>
+                <g class="leg-b"><rect x="1" y="262" width="6" height="28" rx="3" fill="#323a35"/></g>
+                <rect x="-8" y="228" width="16" height="38" rx="6" fill="#2e6f57"/>
+                <circle cx="0" cy="218" r="10" fill="#d9b48f"/>
+                <path d="M-10 216 Q0 200 10 216 Z" fill="#1f2421"/>
+                <rect x="8" y="246" width="22" height="26" rx="3" fill="#b88228"/>
+                <path d="M12 246 L26 272 M20 246 L30 262" stroke="#8a5e1a" stroke-width="2" fill="none"/>
+                <rect x="6" y="236" width="4" height="18" rx="2" fill="#2e6f57"/>
+            </g>
+        </svg>
+        <div class="caption">
+            <p class="font-editorial text-xl sm:text-2xl font-bold text-stone-900">Beijing West Station · February 2025</p>
+            <p class="text-sm sm:text-base text-stone-600 mt-1">A woven bag, ¥1,500, and no Beijing hukou.</p>
+        </div>
+    </div>
 
     <!-- Top Sticky Status Bar -->
     <header id="hudHeader" class="hidden sticky top-0 z-30 bg-[#fcfbf8]/95 backdrop-blur-md border-b border-[#dcd6c8] shadow-sm">
@@ -101,7 +243,6 @@
                     <div>
                         <div class="flex items-center gap-2">
                             <span id="hudSeasonTitle" class="font-editorial font-bold text-base sm:text-lg text-stone-900">Early Spring — Arrival</span>
-                            <span class="font-cn text-xs text-stone-500 hidden sm:inline">打工日记</span>
                         </div>
                         <p id="hudPhaseLabel" class="text-xs font-medium text-[#b54434]">Phase 1 of 4: Choose Monthly Work</p>
                     </div>
@@ -173,7 +314,7 @@
         <section id="introScreen" class="paper-card rounded-2xl p-6 sm:p-10 max-w-3xl mx-auto fade-in">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <span class="stamp-badge text-xs font-bold text-[#b54434] px-2.5 py-1 rounded">Interactive Social Simulation</span>
-                <span class="font-cn text-sm text-stone-500">北京 · 打工日记 (12 Months)</span>
+                <span class="font-cn text-sm text-stone-500">Beijing · 2025 · 12 Months</span>
             </div>
 
             <h1 class="font-editorial text-3xl sm:text-5xl font-bold text-stone-900 tracking-tight mb-2">
@@ -181,15 +322,8 @@
             </h1>
 
             <p class="text-stone-700 text-base sm:text-lg leading-relaxed mt-4">
-                The Spring Festival firecrackers have faded in your rural hometown. With a woven bag, <strong>¥1,500</strong> in cash, and no local household registration (<em>hukou</em>), you board the train to Beijing for a year of migrant labor.
+                The Spring Festival firecrackers have faded in your rural hometown. With a woven bag, <strong>¥1,500</strong> in cash, and no local household registration (<em>hukou</em>), you board the train to Beijing in early 2025 for a year of migrant labor.
             </p>
-
-            <div class="my-6 bg-stone-100/90 border-l-4 border-[#374b5c] p-4 rounded-r-xl text-sm text-stone-700 space-y-2">
-                <p class="italic">
-                    “On the assembly line, the iron machine does not ask where your hometown is—only when you go to the hospital, rent a room, or look for a school desk for your child does the household register speak.”
-                </p>
-                <p class="text-xs text-stone-500">— Inspired by Hu Anyan’s <em>I Deliver Parcels in Beijing</em> &amp; Zheng Xiaoqiong’s factory poetry</p>
-            </div>
 
             <!-- Starting Metrics Preview -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-6">
@@ -253,7 +387,7 @@
                     </div>
 
                     <p class="text-sm text-stone-600 mb-4">
-                        Migrant jobs rarely offer long-term security. You may switch sectors each month, though leaving a factory or construction dormitory forfeits a <strong>¥600 bed deposit</strong>. Basic food &amp; transit costs <strong>¥600/month</strong>.
+                        Migrant jobs rarely offer long-term security. You may switch sectors each month, though leaving a factory or construction dormitory forfeits a <strong>¥600 bed deposit</strong>. Non-dorm housing in Beijing costs <strong>¥1,700/month</strong>, and basic food &amp; transit costs <strong>¥600/month</strong>.
                     </p>
 
                     <!-- Job Cards Grid -->
@@ -423,8 +557,12 @@
                     <h3 class="font-editorial font-bold text-base text-stone-900 mb-2">Beijing Hukou Contrast</h3>
                     <div class="space-y-2 text-xs text-stone-700">
                         <div class="flex justify-between py-1 border-b border-stone-200">
-                            <span>Hospital / Clinic Visit</span>
-                            <span><strong>¥450</strong> <span class="text-stone-400">(Local: ¥50)</span></span>
+                            <span>Clinic / Reg. + CT Scan</span>
+                            <span><strong>¥350–¥450</strong> <span class="text-stone-400">(Local: ¥50)</span></span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-stone-200">
+                            <span>Uninsured Illness + Lost Pay</span>
+                            <span><strong>~¥3,000</strong> <span class="text-stone-400">(Local: ¥100)</span></span>
                         </div>
                         <div class="flex justify-between py-1 border-b border-stone-200">
                             <span>Child School Placement</span>
@@ -454,7 +592,7 @@
             <div class="text-center border-b border-stone-200 pb-6 mb-6">
                 <span class="stamp-badge text-xs font-bold text-[#b54434] px-3 py-1 rounded">Lunar New Year • Spring Festival</span>
                 <h1 class="font-editorial text-3xl sm:text-4xl font-bold text-stone-900 mt-3">
-                    The Train Home <span class="font-cn font-normal text-2xl text-stone-600">回家过年</span>
+                    The Train Home
                 </h1>
                 <p id="endingSubtitle" class="text-stone-600 text-sm sm:text-base max-w-2xl mx-auto mt-2">
                     Twelve months of labor in Beijing have come to an end. You board the crowded overnight train back to your hometown carrying a year’s worth of toil, receipts, and unspoken burdens.
@@ -498,7 +636,7 @@
                     <span id="endHukouDiff" class="font-bold text-rose-400 text-base">+¥0 Extra Paid</span>
                 </div>
                 <p class="text-stone-300 text-xs sm:text-sm leading-relaxed">
-                    Over 12 months, structural disparities in healthcare, workplace insurance, residency permits, and migrant schooling cost you <strong id="endHukouDiffInline" class="text-white">¥0</strong> more than a local Beijing resident would have paid for the exact same life events—and you sent <strong id="endTotalRemittedInline" class="text-white">¥0</strong> back to support your rural household.
+                    Over 12 months, structural disparities in healthcare, workplace insurance, residency permits, and migrant schooling cost you <strong id="endHukouDiffInline" class="text-white">¥0</strong> more than a local Beijing resident would have paid for the exact same life events.
                 </p>
             </div>
 
@@ -549,8 +687,7 @@
             factory: {
                 id: 'factory',
                 name: 'Factory Assembly Line',
-                cn: '电子厂流水线',
-                pay: 3200,
+                pay: 5100,
                 energyCost: 3,
                 rent: 0,
                 hasDorm: true,
@@ -561,8 +698,7 @@
             construction: {
                 id: 'construction',
                 name: 'Construction Worker',
-                cn: '建筑工地力工',
-                pay: 4400,
+                pay: 5900,
                 energyCost: 4,
                 rent: 0,
                 hasDorm: true,
@@ -573,25 +709,23 @@
             delivery: {
                 id: 'delivery',
                 name: 'Platform Delivery Rider',
-                cn: '外卖/快递骑手',
-                pay: 3800,
+                pay: 8300,
                 energyCost: 3,
-                rent: 900,
+                rent: 1700,
                 hasDorm: false,
                 contracted: false,
                 perk: 'No dorm lock-in; high schedule autonomy',
-                tradeoff: '¥900/mo urban village rent; gig status lacks wage protection.'
+                tradeoff: '¥1,700/mo urban village rent; gig status lacks wage protection.'
             },
             domestic: {
                 id: 'domestic',
                 name: 'Domestic & Care Worker',
-                cn: '家政保洁/护工',
-                pay: 3000,
+                pay: 4000,
                 energyCost: 2,
-                rent: 600,
+                rent: 1700,
                 hasDorm: false,
                 contracted: false,
-                perk: 'Lower physical strain (-2 Energy); ¥600/mo shared room',
+                perk: 'Lower physical strain (-2 Energy); ¥1,700/mo shared room',
                 tradeoff: 'Lower base wages; vulnerable to client disputes.'
             }
         };
@@ -600,8 +734,7 @@
             {
                 id: 'residencePermit',
                 step: 1,
-                name: 'Temporary Residence Permit',
-                cn: '居住证',
+                name: 'Beijing Residence Permit',
                 cost: 500,
                 localCost: 0,
                 desc: 'Proves registered address in Beijing. Shields against urban village inspections and unlocks clinic/school steps.'
@@ -610,7 +743,6 @@
                 id: 'laborContract',
                 step: 2,
                 name: 'Registered Labor Contract',
-                cn: '备案劳动合同',
                 cost: 700,
                 localCost: 0,
                 desc: 'Legally binds employers to pay wages on time. Lets you recover withheld wages next month.'
@@ -619,7 +751,6 @@
                 id: 'medicalInsurance',
                 step: 3,
                 name: 'Migrant Medical & Injury Insurance',
-                cn: '城镇职工医保/工伤险',
                 cost: 900,
                 localCost: 150,
                 desc: 'Slashes clinic checkups (¥450 → ¥120) and protects against catastrophic workplace injury bills.'
@@ -628,6 +759,26 @@
 
         // Curated Deck of Monthly Random Events
         const EVENTS_DECK = [
+            {
+                id: 'uninsured_ct_illness',
+                title: 'Uninsured Illness, CT Scan & Missed Shifts',
+                sectors: ['all'],
+                description: 'A severe respiratory illness and persistent dizziness force you into repeated outpatient hospital visits. Without medical insurance as a contract worker, each visit costs a ¥50 registration fee plus ¥300 for a CT scan—while days off the shift wipe out half a month’s earnings.',
+                resolve: (state) => {
+                    const insured = state.docs.medicalInsurance;
+                    const cost = insured ? 350 : 3000;
+                    const localCost = 100;
+                    const hukouExtra = Math.max(0, cost - localCost);
+                    return {
+                        cashDelta: -cost,
+                        energyDelta: -1,
+                        hukouExtra,
+                        ruleNote: insured
+                            ? `With Migrant Medical Insurance, your ¥50 registration fees and ¥300 CT scan co-pay totaled ¥350 while paid sick-leave protections shielded your wages (Beijing local resident out-of-pocket cost: ¥100).`
+                            : `Without medical insurance as a contract worker, you paid a ¥50 registration fee for each hospital visit and ¥300 for a CT scan. Combined with prescriptions and missed work—half a month’s earnings—the illness cost ¥3,000 (a local insured resident would pay ~¥100).`
+                    };
+                }
+            },
             {
                 id: 'construction_injury',
                 title: 'Scaffolding Slip on the Night Shift',
@@ -689,9 +840,9 @@
             },
             {
                 id: 'seasonal_flu',
-                title: 'High Fever in a Damp Basement Room',
+                title: 'High Fever & Outpatient Diagnostic Visits',
                 sectors: ['all'],
-                description: 'Drafty windows and relentless exhaustion trigger a 39.2°C fever. You can barely stand during morning roll call.',
+                description: 'Drafty windows and relentless exhaustion trigger a 39.2°C fever and chest congestion, forcing repeated hospital checkups and diagnostic imaging.',
                 resolve: (state) => {
                     const insured = state.docs.medicalInsurance;
                     const cost = insured ? 150 : 600;
@@ -701,8 +852,8 @@
                         energyDelta: -1,
                         hukouExtra: Math.max(0, cost - localCost),
                         ruleNote: insured
-                            ? `With Migrant Medical Insurance, IV fluids and fever medicine cost ¥150 (Beijing local rate: ¥60).`
-                            : `Paying out-of-pocket without Beijing hukou insurance cost ¥600 at the clinic (a Beijing local would pay ¥60).`
+                            ? `With Migrant Medical Insurance, your ¥50 registration fee, IV fluids, and fever medicine cost ¥150 (Beijing local rate: ¥60).`
+                            : `Paying out-of-pocket without insurance—including ¥50 registration fees per visit and diagnostic tests—cost ¥600 at the hospital (a Beijing local would pay ¥60).`
                     };
                 }
             },
@@ -717,14 +868,14 @@
                             cashDelta: 0,
                             energyDelta: 0,
                             hukouExtra: 0,
-                            ruleNote: `You presented your valid Temporary Residence Permit. The inspectors nodded and moved on without fining you.`
+                            ruleNote: `You presented your valid Beijing Residence Permit. The inspectors nodded and moved on without fining you.`
                         };
                     } else {
                         return {
                             cashDelta: -400,
                             energyDelta: -1,
                             hukouExtra: 400,
-                            ruleNote: `Lacking a Temporary Residence Permit, you were assessed a ¥400 administrative penalty and lost sleep (a local resident never faces permit checks).`
+                            ruleNote: `Lacking a Beijing Residence Permit, you were assessed a ¥400 administrative penalty and lost sleep (a local resident never faces permit checks).`
                         };
                     }
                 }
@@ -915,7 +1066,6 @@
                 li.innerHTML = `
                     <div class="flex items-center justify-between font-semibold">
                         <span>${owned ? '✅' : '⬜'} ${doc.name}</span>
-                        <span class="font-cn text-[11px]">${doc.cn}</span>
                     </div>
                     <p class="text-[11px] mt-1 leading-snug ${owned ? 'text-sky-900' : 'text-stone-400'}">${doc.desc}</p>
                 `;
@@ -957,7 +1107,6 @@
                     <div class="flex items-start justify-between gap-2">
                         <div>
                             <div class="font-bold text-stone-900 text-base">${job.name}</div>
-                            <div class="font-cn text-xs text-stone-500">${job.cn}</div>
                         </div>
                         <span class="text-sm font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
                             ¥${job.pay.toLocaleString()}/mo
@@ -966,7 +1115,7 @@
                     <div class="mt-3 flex flex-wrap gap-1.5 text-[11px] font-semibold">
                         <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900">Energy: -${job.energyCost}</span>
                         <span class="px-2 py-0.5 rounded ${job.rent === 0 ? 'bg-sky-100 text-sky-900' : 'bg-stone-200 text-stone-800'}">
-                            Rent: ${job.rent === 0 ? '¥0 (Dorm)' : `¥${job.rent}/mo`}
+                            Rent: ${job.rent === 0 ? '¥0 (Dorm)' : `¥${job.rent.toLocaleString()}/mo`}
                         </span>
                     </div>
                     <p class="text-xs text-stone-700 mt-2.5"><strong>Perk:</strong> ${job.perk}</p>
@@ -1028,14 +1177,14 @@
                     ` : ''}
 
                     <span class="text-stone-600">Basic Food &amp; Transit:</span>
-                    <span class="text-right font-semibold text-rose-700">-¥${m.livingCost}</span>
+                    <span class="text-right font-semibold text-rose-700">-¥${m.livingCost.toLocaleString()}</span>
 
                     <span class="text-stone-600">Monthly Housing Rent:</span>
-                    <span class="text-right font-semibold ${m.rentCost > 0 ? 'text-rose-700' : 'text-stone-500'}">-¥${m.rentCost}</span>
+                    <span class="text-right font-semibold ${m.rentCost > 0 ? 'text-rose-700' : 'text-stone-500'}">-¥${m.rentCost.toLocaleString()}</span>
 
                     ${m.depositPenalty > 0 ? `
                         <span class="text-rose-800 font-semibold">Forfeited Dorm Deposit Penalty:</span>
-                        <span class="text-right font-bold text-rose-700">-¥${m.depositPenalty}</span>
+                        <span class="text-right font-bold text-rose-700">-¥${m.depositPenalty.toLocaleString()}</span>
                     ` : ''}
                 </div>
                 <div class="mt-3 pt-2.5 border-t border-stone-200 flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
@@ -1127,7 +1276,7 @@
             let badgesHTML = '';
             if (outcome.cashDelta !== 0) {
                 const pos = outcome.cashDelta > 0;
-                badgesHTML += `<span class="px-3 py-1 rounded-lg text-xs font-bold ${pos ? 'bg-emerald-100 text-emerald-900 border-emerald-200' : 'bg-rose-100 text-rose-900 border-rose-200'} border">Cash: ${pos ? '+' : ''}¥${outcome.cashDelta}</span>`;
+                badgesHTML += `<span class="px-3 py-1 rounded-lg text-xs font-bold ${pos ? 'bg-emerald-100 text-emerald-900 border-emerald-200' : 'bg-rose-100 text-rose-900 border-rose-200'} border">Cash: ${pos ? '+' : ''}¥${Math.abs(outcome.cashDelta).toLocaleString()}</span>`;
             }
             if (outcome.energyDelta !== 0) {
                 const pos = outcome.energyDelta > 0;
@@ -1138,7 +1287,7 @@
             }
             $('eventOutcomeBadges').innerHTML = badgesHTML;
 
-            addLog(`<span class="font-bold">Event — ${chosenEvent.title}:</span> ${outcome.cashDelta !== 0 ? (outcome.cashDelta > 0 ? `+¥${outcome.cashDelta}` : `-¥${Math.abs(outcome.cashDelta)}`) : '¥0'}, Energy ${outcome.energyDelta >= 0 ? '+' : ''}${outcome.energyDelta}.`);
+            addLog(`<span class="font-bold">Event — ${chosenEvent.title}:</span> ${outcome.cashDelta !== 0 ? (outcome.cashDelta > 0 ? `+¥${outcome.cashDelta.toLocaleString()}` : `-¥${Math.abs(outcome.cashDelta).toLocaleString()}`) : '¥0'}, Energy ${outcome.energyDelta >= 0 ? '+' : ''}${outcome.energyDelta}.`);
 
             setVisiblePhase(2);
         }
@@ -1180,10 +1329,10 @@
             const clinicCost = insured ? 120 : 450;
             const localClinicCost = 50;
             container.appendChild(createShopCard({
-                title: 'District Clinic Checkup & Tonic',
+                title: 'Hospital Outpatient Checkup & CT / Tonic',
                 subtitle: insured
-                    ? 'Co-pay rate unlocked via your Migrant Medical Insurance.'
-                    : 'Uninsured non-hukou rate at Beijing outpatient clinic.',
+                    ? 'Co-pay rate unlocked via your Migrant Medical Insurance (¥50 registration covered).'
+                    : 'Uninsured contract-worker rate (¥50 registration fee + ¥300 CT scan/tests + medicine).',
                 cost: clinicCost,
                 localNote: `Beijing Hukou Resident Rate: ¥${localClinicCost}`,
                 effectText: '+2 Energy',
@@ -1238,14 +1387,14 @@
                 localNote: 'Beijing Hukou Resident Cost: ¥0 (Free compulsory public seat)',
                 effectText: '+2 Family Score',
                 disabled: state.purchasedThisRound.school || state.cash < schoolCost || maxSchoolReached,
-                buttonLabel: maxSchoolReached ? 'Full Year Tuition Paid' : (state.purchasedThisRound.school ? 'Paid This Month' : `Pay ¥${schoolCost}`),
+                buttonLabel: maxSchoolReached ? 'Full Year Tuition Paid' : (state.purchasedThisRound.school ? 'Paid This Month' : `Pay ¥${schoolCost.toLocaleString()}`),
                 onBuy: () => {
                     state.cash -= schoolCost;
                     state.family = clamp(state.family + 2, 0, 10);
                     state.schoolPaymentsMade += 1;
                     state.hukouExtraPaid += schoolCost;
                     state.purchasedThisRound.school = true;
-                    addLog(`<span class="font-bold text-rose-900">Child’s School Fee:</span> Paid ¥${schoolCost} non-hukou placement fee (+2 Family Score).`, 'bg-rose-50 border-rose-200');
+                    addLog(`<span class="font-bold text-rose-900">Child’s School Fee:</span> Paid ¥${schoolCost.toLocaleString()} non-hukou placement fee (+2 Family Score).`, 'bg-rose-50 border-rose-200');
                     renderPhase3();
                     updateHUD();
                 }
@@ -1367,7 +1516,87 @@
         });
 
         // --- ENDING EVALUATION SCREEN ---
+        // --- ENDING ANIMATION (boarding the train + fireworks), then the ending screen ---
+        let departureTimer = null;
+        let fireworksFrame = null;
+
+        function startFireworks(durationMs) {
+            const canvas = $('fireworksCanvas');
+            const ctx = canvas.getContext('2d');
+            const dpr = window.devicePixelRatio || 1;
+            const w = canvas.clientWidth, h = canvas.clientHeight;
+            canvas.width = w * dpr; canvas.height = h * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const colors = ['#b54434', '#e8c46a', '#2e6f57', '#f4f1ea', '#e07a5f'];
+            let particles = [];
+            const t0 = performance.now();
+            let lastBurst = -600;
+
+            function burst() {
+                const cx = w * (0.15 + Math.random() * 0.7);
+                const cy = h * (0.12 + Math.random() * 0.4);
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                for (let i = 0; i < 48; i++) {
+                    const a = (Math.PI * 2 * i) / 48;
+                    const sp = 1.5 + Math.random() * 2.5;
+                    particles.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, color });
+                }
+            }
+
+            function frame(now) {
+                const elapsed = now - t0;
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.fillStyle = 'rgba(0,0,0,0.18)';
+                ctx.fillRect(0, 0, w, h);
+                ctx.globalCompositeOperation = 'source-over';
+                if (elapsed < durationMs - 800 && elapsed - lastBurst > 450) {
+                    burst();
+                    lastBurst = elapsed;
+                }
+                particles.forEach(p => {
+                    p.x += p.vx; p.y += p.vy; p.vy += 0.04; p.vx *= 0.985; p.life -= 0.012;
+                    ctx.globalAlpha = Math.max(0, p.life);
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI * 2); ctx.fill();
+                });
+                ctx.globalAlpha = 1;
+                particles = particles.filter(p => p.life > 0);
+                if (elapsed < durationMs) fireworksFrame = requestAnimationFrame(frame);
+            }
+            fireworksFrame = requestAnimationFrame(frame);
+        }
+
+        function finishDeparture() {
+            if (departureTimer === null) return;
+            clearTimeout(departureTimer);
+            departureTimer = null;
+            if (fireworksFrame) cancelAnimationFrame(fireworksFrame);
+            const scene = $('departureScene');
+            scene.classList.add('leaving');
+            setTimeout(() => {
+                scene.classList.add('hidden');
+                scene.classList.remove('play', 'leaving');
+                renderEndingScreen();
+            }, 600);
+        }
+
         function showEndingScreen() {
+            const scene = $('departureScene');
+            scene.classList.remove('hidden');
+            void scene.offsetWidth; // restart CSS animations
+            scene.classList.add('play');
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reduced) {
+                departureTimer = setTimeout(finishDeparture, 2500);
+            } else {
+                setTimeout(() => { if (departureTimer !== null) startFireworks(5000); }, 5200);
+                departureTimer = setTimeout(finishDeparture, 10400);
+            }
+        }
+
+        $('skipDepartureBtn').addEventListener('click', finishDeparture);
+
+        function renderEndingScreen() {
             $('hudHeader').classList.add('hidden');
             $('gameWorkspace').classList.add('hidden');
             $('endingScreen').classList.remove('hidden');
@@ -1381,7 +1610,6 @@
 
             $('endHukouDiff').textContent = `+¥${state.hukouExtraPaid.toLocaleString()} Extra Paid`;
             $('endHukouDiffInline').textContent = `¥${state.hukouExtraPaid.toLocaleString()}`;
-            $('endTotalRemittedInline').textContent = `¥${state.totalRemitted.toLocaleString()}`;
 
             // Generate nuanced, non-judgmental social-realist narrative
             let title = '';
@@ -1395,7 +1623,7 @@
                 story = `You survived twelve months in Beijing and brought home ¥${state.cash.toLocaleString()} (plus ¥${state.totalRemitted.toLocaleString()} sent earlier), but the city extracted its price from your body. With Energy at ${state.energy}/10, every joint aches as the train pulls into your home county. Like countless workers on assembly lines and construction sites, you traded physical health for your family’s tomorrow.`;
             } else if (state.family <= 3) {
                 title = 'Stranded Between Two Worlds';
-                story = `Navigating Beijing’s high rents, clinic bills, and ¥${state.hukouExtraPaid.toLocaleString()} in extra non-hukou expenses left little margin to send home (¥${state.totalRemitted.toLocaleString()} total). Sitting quietly on the train home, you feel the silent distance that grows when survival in the city consumes the very wages meant for the village.`;
+                story = `Navigating Beijing’s ¥1,700 rents, clinic bills, and ¥${state.hukouExtraPaid.toLocaleString()} in extra non-hukou expenses left little margin to send home (¥${state.totalRemitted.toLocaleString()} total). Sitting quietly on the train home, you feel the silent distance that grows when survival in the city consumes the very wages meant for the village.`;
             } else if (docCount === 3) {
                 title = 'Paper Shields in an Unforgiving City';
                 story = `Against steep bureaucratic hurdles, you secured all 3 protective documents—Residence Permit, Labor Contract, and Medical Insurance—while still sending ¥${state.totalRemitted.toLocaleString()} home and saving ¥${state.cash.toLocaleString()}. Even with every permit in your folder, the year proved how much harder a migrant worker must labor just to stand on level ground.`;
@@ -1410,14 +1638,40 @@
         }
 
         // --- START & RESTART HANDLERS ---
-        $('startGameBtn').addEventListener('click', () => {
+        // --- OPENING ANIMATION, then start the game ---
+        let arrivalTimer = null;
+        function beginGame() {
             initGameState();
             $('introScreen').classList.add('hidden');
             $('hudHeader').classList.remove('hidden');
             $('gameWorkspace').classList.remove('hidden');
             renderPhase1();
             setVisiblePhase(1);
+        }
+
+        function finishArrival() {
+            if (arrivalTimer === null) return;
+            clearTimeout(arrivalTimer);
+            arrivalTimer = null;
+            const scene = $('arrivalScene');
+            scene.classList.add('leaving');
+            setTimeout(() => {
+                scene.classList.add('hidden');
+                scene.classList.remove('play', 'leaving');
+                beginGame();
+            }, 500);
+        }
+
+        $('startGameBtn').addEventListener('click', () => {
+            const scene = $('arrivalScene');
+            scene.classList.remove('hidden');
+            void scene.offsetWidth; // restart CSS animations
+            scene.classList.add('play');
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            arrivalTimer = setTimeout(finishArrival, reduced ? 2500 : 7600);
         });
+
+        $('skipArrivalBtn').addEventListener('click', finishArrival);
 
         $('restartGameBtn').addEventListener('click', () => {
             initGameState();
